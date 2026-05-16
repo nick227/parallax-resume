@@ -1,10 +1,10 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const cache = new Map();
+const bufferCache = new Map();
 let loader;
 
 /**
- * Load a GLB once per URL and return an independent scene clone for each caller.
+ * Fetch GLB bytes once, parse a fresh scene graph for each caller (avoids clone texture bugs).
  *
  * @param {string} url Resolved GLB URL.
  * @returns {Promise<import('three').Group>}
@@ -14,21 +14,19 @@ export function loadGltfCached(url) {
         return Promise.reject(new Error('Missing GLB url'));
     }
 
-    if (!cache.has(url)) {
-        loader ??= new GLTFLoader();
-        const pending = new Promise((resolve, reject) => {
-            loader.load(
-                url,
-                (gltf) => resolve(gltf),
-                undefined,
-                (error) => {
-                    cache.delete(url);
-                    reject(error);
-                },
-            );
-        });
-        cache.set(url, pending);
+    if (!bufferCache.has(url)) {
+        bufferCache.set(url, fetch(url).then((response) => {
+            if (!response.ok) {
+                throw new Error(`GLB fetch failed (${response.status}): ${url}`);
+            }
+            return response.arrayBuffer();
+        }));
     }
 
-    return cache.get(url).then((gltf) => gltf.scene.clone(true));
+    const resourcePath = url.slice(0, url.lastIndexOf('/') + 1);
+
+    return bufferCache.get(url).then((buffer) => new Promise((resolve, reject) => {
+        loader ??= new GLTFLoader();
+        loader.parse(buffer, resourcePath, (gltf) => resolve(gltf.scene), reject);
+    }));
 }

@@ -51,7 +51,7 @@
         position: absolute;
         top: var(--floater-y, 85vh);
         left: var(--floater-x, 8vw);
-        z-index: 4;
+        z-index: 12;
         pointer-events: none;
         overflow: visible;
         will-change: transform;

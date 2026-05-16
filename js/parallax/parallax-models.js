@@ -85,6 +85,7 @@ function createModelFloater(el) {
     scene.add(model.group);
 
     renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     el.append(renderer.domElement);
     resizeModel(model);
@@ -96,11 +97,12 @@ function createModelFloater(el) {
     }
 
     loadGltfCached(modelUrl)
-        .then((scene) => {
+        .then((root) => {
             delete el.dataset.modelError;
-            model.group.add(scene);
+            model.group.add(root);
             frameLoadedModel(model);
             model.loaded = true;
+            resizeModel(model);
             updateModelRotation(model, window.scrollY);
         })
         .catch((error) => {
@@ -124,6 +126,11 @@ function frameLoadedModel(model) {
     model.group.updateMatrixWorld(true);
 
     const box = new THREE.Box3().setFromObject(model.group);
+    if (box.isEmpty()) {
+        model.el.dataset.modelError = 'empty-mesh';
+        return;
+    }
+
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const maxDimension = Math.max(size.x, size.y, size.z) || 1;
