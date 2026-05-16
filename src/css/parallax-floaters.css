@@ -53,12 +53,14 @@
         left: var(--floater-x, 8vw);
         z-index: 4;
         pointer-events: none;
+        overflow: visible;
         will-change: transform;
     }
 
     .parallax-model-host {
         display: block;
-        width: clamp(7rem, 18vw, 16rem);
+        overflow: visible;
+        width: clamp(8rem, 20vw, 18rem);
         aspect-ratio: 1;
     }
 

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const DEFAULT_CAMERA_Z = 4;
+const CAMERA_FOV = 35;
+const CAMERA_FIT_PADDING = 1.35;
+const SCROLL_ROTATE_RADIANS_PER_PX = 0.004;
 const DEFAULT_MODEL_ROTATE_Y = 1.5;
 
 export function setupParallaxModels({ roots, engine, selector = '[data-parallax-model]' } = {}) {
@@ -25,6 +27,7 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     });
 
     for (const model of models) {
+        if (model.wrapEl) resizeObserver.observe(model.wrapEl);
         resizeObserver.observe(model.el);
         cacheModelMetrics(model);
         updateModelRotation(model, window.scrollY);
@@ -54,22 +57,27 @@ function collectModelElements(roots, selector) {
 
 function createModelFloater(el, loader) {
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    const wrapEl = el.closest('.parallax-model-wrap');
+    const sceneEl = el.closest('[data-parallax-root], [data-parallax-scene]') ?? el;
     const model = {
         el,
+        wrapEl,
+        sceneEl,
         scene,
         camera,
         renderer,
         group: new THREE.Group(),
         sceneTop: 0,
         sceneHeight: 1,
+        loaded: false,
         rotateX: readFiniteNumber(el.dataset.modelRotateX, 0),
         rotateY: readFiniteNumber(el.dataset.modelRotateY, DEFAULT_MODEL_ROTATE_Y),
         rotateZ: readFiniteNumber(el.dataset.modelRotateZ, 0),
     };
 
-    camera.position.set(0, 0, DEFAULT_CAMERA_Z);
+    camera.position.set(0, 0, 4);
     scene.add(new THREE.AmbientLight(0xffffff, 2.2));
     scene.add(createKeyLight());
     scene.add(model.group);
@@ -90,8 +98,9 @@ function createModelFloater(el, loader) {
         (gltf) => {
             delete el.dataset.modelError;
             model.group.add(gltf.scene);
-            frameLoadedModel(model, gltf.scene);
-            renderModel(model);
+            frameLoadedModel(model);
+            model.loaded = true;
+            updateModelRotation(model, window.scrollY);
         },
         undefined,
         (error) => {
@@ -111,15 +120,36 @@ function createKeyLight() {
     return light;
 }
 
-function frameLoadedModel(model, object) {
-    const box = new THREE.Box3().setFromObject(object);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    const maxDimension = Math.max(size.x, size.y, size.z) || 1;
-    const scale = 2.2 / maxDimension;
+function frameLoadedModel(model) {
+    model.group.position.set(0, 0, 0);
+    model.group.scale.set(1, 1, 1);
+    model.group.updateMatrixWorld(true);
 
-    object.position.sub(center);
-    object.scale.setScalar(scale);
+    const box = new THREE.Box3().setFromObject(model.group);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const maxDimension = Math.max(size.x, size.y, size.z) || 1;
+
+    for (const child of model.group.children) {
+        child.position.sub(center);
+    }
+
+    model.group.scale.setScalar(1.65 / maxDimension);
+    fitCameraToGroup(model);
+}
+
+function fitCameraToGroup(model) {
+    model.group.updateMatrixWorld(true);
+
+    const sphere = new THREE.Box3().setFromObject(model.group).getBoundingSphere(new THREE.Sphere());
+    const radius = Math.max(sphere.radius, 0.001);
+    const fovRad = (model.camera.fov * Math.PI) / 180;
+    const distance = (radius / Math.sin(fovRad / 2)) * CAMERA_FIT_PADDING;
+
+    model.camera.position.set(0, 0, distance);
+    model.camera.near = Math.max(0.01, distance / 100);
+    model.camera.far = distance * 20;
+    model.camera.updateProjectionMatrix();
 }
 
 function resizeModel(model) {
@@ -130,18 +160,26 @@ function resizeModel(model) {
     model.camera.aspect = safeWidth / safeHeight;
     model.camera.updateProjectionMatrix();
     model.renderer.setSize(safeWidth, safeHeight, false);
+
+    if (model.loaded) {
+        fitCameraToGroup(model);
+    }
+
     renderModel(model);
 }
 
 function cacheModelMetrics(model) {
-    const sceneEl = model.el.closest('[data-parallax-root], [data-parallax-scene]') ?? model.el;
+    const sceneEl = model.sceneEl;
     model.sceneTop = sceneEl.getBoundingClientRect().top + window.scrollY;
     model.sceneHeight = Math.max(1, sceneEl.offsetHeight);
 }
 
 function updateModelRotation(model, scrollY) {
-    const progress = (scrollY - model.sceneTop + window.innerHeight) / (model.sceneHeight + window.innerHeight);
-    const angle = progress * Math.PI * 2;
+    cacheModelMetrics(model);
+
+    const sceneCenter = model.sceneTop + model.sceneHeight / 2;
+    const relativeY = scrollY + window.innerHeight / 2 - sceneCenter;
+    const angle = relativeY * SCROLL_ROTATE_RADIANS_PER_PX;
 
     model.group.rotation.x = angle * model.rotateX;
     model.group.rotation.y = angle * model.rotateY;
