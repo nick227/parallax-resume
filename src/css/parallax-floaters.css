@@ -75,11 +75,12 @@
         outline-offset: 4px;
     }
 
-    /* Side-scroll band: positioned at bottom of a tall parallax root; children use floater coords inside this box. */
+    /* Side-scroll band: sits in the last 100vh of a tall root; sticky keeps it fixed in the viewport while scrolling (X-only motion on children). */
     .side-scroll-effect-container {
-        position: absolute;
-        right: 0;
+        position: sticky;
         bottom: 0;
+        margin-top: calc(100% - 100vh);
+        right: 0;
         left: 0;
         z-index: 8;
         width: 100%;
