@@ -79,7 +79,7 @@ function createModelFloater(el, loader) {
     el.append(renderer.domElement);
     resizeModel(model);
 
-    const modelUrl = el.dataset.parallaxModel;
+    const modelUrl = resolveModelUrl(el.dataset.parallaxModel);
     if (!modelUrl) {
         el.dataset.modelError = 'missing-url';
         return model;
@@ -174,4 +174,19 @@ function disposeMaterial(material) {
 function readFiniteNumber(value, fallback) {
     const parsed = parseFloat(value);
     return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function resolveModelUrl(raw) {
+    if (!raw) return raw;
+
+    const base = import.meta.env?.BASE_URL ?? './';
+    if (raw.startsWith('./')) {
+        return `${base}${raw.slice(2)}`;
+    }
+
+    if (raw.startsWith('/')) {
+        return `${base.replace(/\/?$/, '/')}${raw.slice(1)}`;
+    }
+
+    return raw;
 }
