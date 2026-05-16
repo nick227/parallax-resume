@@ -96,9 +96,9 @@ function createModelFloater(el) {
     }
 
     loadGltfCached(modelUrl)
-        .then((gltf) => {
+        .then((scene) => {
             delete el.dataset.modelError;
-            model.group.add(gltf.scene.clone(true));
+            model.group.add(scene);
             frameLoadedModel(model);
             model.loaded = true;
             updateModelRotation(model, window.scrollY);
@@ -220,16 +220,11 @@ function readPositiveNumber(value, fallback) {
 }
 
 function resolveModelUrl(raw) {
-    if (!raw) return raw;
+    if (!raw) return '';
 
-    const base = import.meta.env?.BASE_URL ?? './';
-    if (raw.startsWith('./')) {
-        return `${base}${raw.slice(2)}`;
+    try {
+        return new URL(raw, document.baseURI).href;
+    } catch {
+        return raw;
     }
-
-    if (raw.startsWith('/')) {
-        return `${base.replace(/\/?$/, '/')}${raw.slice(1)}`;
-    }
-
-    return raw;
 }
