@@ -2,9 +2,8 @@ import * as THREE from 'three';
 import { loadGltfCached } from './parallax-gltf-cache.js';
 
 const CAMERA_FOV = 35;
-const CAMERA_FIT_PADDING = 2;
-const ROTATION_PADDING_PER_AXIS = 0.15;
-const MODEL_FIT_BASE_SCALE = 1.55;
+const CAMERA_FIT_PADDING = 2.05;
+const MODEL_FIT_BASE_SCALE = 1.65;
 const SCROLL_ROTATE_RADIANS_PER_PX = 0.004;
 const DEFAULT_MODEL_FIT = 1;
 const DEFAULT_MODEL_ROTATE_Y = 1.5;
@@ -175,40 +174,36 @@ function frameLoadedModel(model) {
     }
 
     model.group.scale.setScalar((MODEL_FIT_BASE_SCALE * model.fit) / maxDimension);
-    fitCameraToGroup(model);
+    fitCameraToGroup(model, { recenter: true });
 }
 
-function rotationPaddingScale(model) {
-    const rotateExtent = Math.max(
-        Math.abs(model.rotateX),
-        Math.abs(model.rotateY),
-        Math.abs(model.rotateZ),
-    );
-
-    return 1 + rotateExtent * ROTATION_PADDING_PER_AXIS;
-}
-
-function fitCameraToGroup(model) {
+/**
+ * @param {object} model
+ * @param {{ recenter?: boolean }} [options] Recenter only on load; rotation passes use current tilted bounds.
+ */
+function fitCameraToGroup(model, { recenter = false } = {}) {
     model.group.updateMatrixWorld(true);
 
     const box = new THREE.Box3().setFromObject(model.group);
     if (box.isEmpty()) return;
 
-    const sphere = box.getBoundingSphere(new THREE.Sphere());
-    if (sphere.center.lengthSq() > 1e-8) {
-        model.group.position.sub(sphere.center);
-        model.group.updateMatrixWorld(true);
-        box.setFromObject(model.group);
-        box.getBoundingSphere(sphere);
+    if (recenter) {
+        const centerSphere = box.getBoundingSphere(new THREE.Sphere());
+        if (centerSphere.center.lengthSq() > 1e-8) {
+            model.group.position.sub(centerSphere.center);
+            model.group.updateMatrixWorld(true);
+            box.setFromObject(model.group);
+        }
     }
 
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
     const radius = Math.max(sphere.radius, 0.001);
     model.boundsRadius = radius;
 
     const aspect = Math.max(model.camera.aspect, 0.01);
     const vFovRad = (model.camera.fov * Math.PI) / 180;
     const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
-    const padding = CAMERA_FIT_PADDING * rotationPaddingScale(model);
+    const padding = CAMERA_FIT_PADDING;
 
     const distanceV = (radius / Math.sin(vFovRad / 2)) * padding;
     const distanceH = (radius / Math.sin(hFovRad / 2)) * padding;
@@ -228,7 +223,7 @@ function resizeModel(model) {
 
     model.camera.aspect = safeWidth / safeHeight;
     if (model.loaded && model.boundsRadius > 0) {
-        fitCameraToGroup(model);
+        fitCameraToGroup(model, { recenter: false });
     } else {
         model.camera.updateProjectionMatrix();
     }
@@ -260,6 +255,10 @@ function updateModelRotation(model, scrollY) {
     model.group.rotation.x = angle * model.rotateX;
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
+
+    if (model.loaded) {
+        fitCameraToGroup(model, { recenter: false });
+    }
 }
 
 function renderModel(model) {
