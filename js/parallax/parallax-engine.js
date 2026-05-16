@@ -100,28 +100,30 @@ export function createParallaxEngine({
         sceneMetrics.clear();
 
         for (const item of items) {
-            if (!item.sceneEl) continue;
+            if (item.sceneEl) {
+                let metrics = sceneMetrics.get(item.sceneEl);
+                if (!metrics) {
+                    metrics = {
+                        top: item.sceneEl.getBoundingClientRect().top + window.scrollY,
+                        height: item.sceneEl.offsetHeight,
+                    };
+                    sceneMetrics.set(item.sceneEl, metrics);
+                }
 
-            let metrics = sceneMetrics.get(item.sceneEl);
-            if (!metrics) {
-                metrics = {
-                    top: item.sceneEl.getBoundingClientRect().top + window.scrollY,
-                    height: item.sceneEl.offsetHeight,
-                };
-                sceneMetrics.set(item.sceneEl, metrics);
+                item.sceneTop = metrics.top;
+                item.sceneHeight = metrics.height;
+                item.itemCenterOffset = item.useItemCenter
+                    ? getItemCenterOffset(item, metrics.top)
+                    : metrics.height / 2;
             }
-
-            item.sceneTop = metrics.top;
-            item.sceneHeight = metrics.height;
-            item.itemCenterOffset = item.useItemCenter
-                ? getItemCenterOffset(item, metrics.top)
-                : metrics.height / 2;
 
             if (item.fullWidthSpan) {
                 const spanEl = item.el.closest('.side-scroll-effect-container') ?? item.sceneEl;
-                const spanRect = spanEl.getBoundingClientRect();
-                item.spanTop = spanRect.top + window.scrollY;
-                item.spanHeight = Math.max(1, spanEl.offsetHeight);
+                if (spanEl) {
+                    const spanRect = spanEl.getBoundingClientRect();
+                    item.spanTop = spanRect.top + window.scrollY;
+                    item.spanHeight = Math.max(1, spanEl.offsetHeight);
+                }
             }
         }
 
@@ -272,20 +274,34 @@ function readFullWidthSpan(el, axis) {
 }
 
 /**
- * Map scroll through the span band so translateX goes from 0 → -viewportWidth.
- * Pair with CSS `left: 100vw` (or `100%`) so the item crosses the screen to x=0.
+ * Map scroll through the span band so translateX ends with the element's left edge at viewport x=0.
  *
  * @param {object} item
  * @param {number} scrollY
  */
 function computeViewportWidthTranslateX(item, scrollY) {
-    const viewportWidth = window.innerWidth;
     const spanTop = item.spanTop || item.sceneTop;
     const spanHeight = item.spanHeight || item.sceneHeight;
     const scrollRange = Math.max(1, spanHeight + window.innerHeight);
     const progress = clamp((scrollY + window.innerHeight - spanTop) / scrollRange, 0, 1);
+    const travel = measureXTravelPx(item);
 
-    return -progress * viewportWidth;
+    return -progress * travel;
+}
+
+/**
+ * Pixels from the element's rest position (translateX 0) to viewport x=0.
+ * Uses current layout left so `left: 100%`, padding, and scroll position stay accurate.
+ *
+ * @param {object} item
+ */
+function measureXTravelPx(item) {
+    const transform = item.el.style.transform;
+    const matrix = new DOMMatrixReadOnly(transform === '' ? 'none' : transform);
+    const translateX = matrix.m41;
+    const viewportLeft = item.el.getBoundingClientRect().left - translateX;
+
+    return Math.max(0, viewportLeft);
 }
 
 function clamp(value, min, max) {
