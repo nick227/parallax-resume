@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { loadGltfCached } from './parallax-gltf-cache.js';
+import {
+    disposeSharedLayer,
+    getSharedLayer,
+    registerSharedModel,
+    renderSharedLayer,
+} from './parallax-shared-renderer.js';
 
 const CAMERA_FOV = 35;
 const CAMERA_FIT_PADDING = 1.35;
@@ -14,32 +20,51 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     const modelEls = collectModelElements(roots, selector);
     if (modelEls.length === 0) return () => {};
 
-    const loader = new GLTFLoader();
-    const models = modelEls.map((el) => createModelFloater(el, loader));
+    const models = modelEls.map((el) => createModelFloater(el));
+    const touchedRoots = new Set();
+
+    for (const model of models) {
+        registerSharedModel(model.sceneEl, model);
+        touchedRoots.add(model.sceneEl);
+    }
+
+    const renderAll = () => {
+        for (const rootEl of touchedRoots) {
+            renderSharedLayer(getSharedLayer(rootEl));
+        }
+    };
+
     const unregisterScroll = engine.registerScrollCallback((scrollY) => {
         for (const model of models) {
             updateModelRotation(model, scrollY);
         }
+        renderAll();
     });
+
     const resizeObserver = new ResizeObserver(() => {
         for (const model of models) {
-            resizeModel(model);
             cacheModelMetrics(model);
         }
+        renderAll();
     });
 
     for (const model of models) {
         if (model.wrapEl) resizeObserver.observe(model.wrapEl);
-        resizeObserver.observe(model.el);
+        resizeObserver.observe(model.sceneEl);
         cacheModelMetrics(model);
         updateModelRotation(model, window.scrollY);
     }
+
+    requestAnimationFrame(renderAll);
 
     return function destroyParallaxModels() {
         unregisterScroll();
         resizeObserver.disconnect();
         for (const model of models) {
             disposeModel(model);
+        }
+        for (const rootEl of touchedRoots) {
+            disposeSharedLayer(rootEl);
         }
     };
 }
@@ -57,10 +82,9 @@ function collectModelElements(roots, selector) {
     return Array.from(elements);
 }
 
-function createModelFloater(el, loader) {
+function createModelFloater(el) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     const wrapEl = el.closest('.parallax-model-wrap');
     const sceneEl = el.closest('[data-parallax-root], [data-parallax-scene]') ?? el;
     const model = {
@@ -69,15 +93,14 @@ function createModelFloater(el, loader) {
         sceneEl,
         scene,
         camera,
-        renderer,
         group: new THREE.Group(),
         sceneTop: 0,
         sceneHeight: 1,
         loaded: false,
-        fit: readPositiveNumber(el.dataset.modelFit, DEFAULT_MODEL_FIT),
-        rotateX: readFiniteNumber(el.dataset.modelRotateX, 0),
-        rotateY: readFiniteNumber(el.dataset.modelRotateY, DEFAULT_MODEL_ROTATE_Y),
-        rotateZ: readFiniteNumber(el.dataset.modelRotateZ, 0),
+        fit: readPositiveNumber(hostAttr(el, 'data-model-fit'), DEFAULT_MODEL_FIT),
+        rotateX: readFiniteNumber(hostAttr(el, 'data-model-rotate-x'), 0),
+        rotateY: readFiniteNumber(hostAttr(el, 'data-model-rotate-y'), DEFAULT_MODEL_ROTATE_Y),
+        rotateZ: readFiniteNumber(hostAttr(el, 'data-model-rotate-z'), 0),
     };
 
     camera.position.set(0, 0, 4);
@@ -85,34 +108,25 @@ function createModelFloater(el, loader) {
     scene.add(createKeyLight());
     scene.add(model.group);
 
-    renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    el.append(renderer.domElement);
-    resizeModel(model);
-
-    const modelUrl = resolveModelUrl(el.dataset.parallaxModel);
+    const modelUrl = resolveModelUrl(hostAttr(el, 'data-parallax-model'));
     if (!modelUrl) {
         el.dataset.modelError = 'missing-url';
         return model;
     }
 
-    loader.load(
-        modelUrl,
-        (gltf) => {
+    loadGltfCached(modelUrl)
+        .then((gltf) => {
             delete el.dataset.modelError;
-            model.group.add(gltf.scene);
+            model.group.add(gltf.scene.clone(true));
             frameLoadedModel(model);
             model.loaded = true;
             updateModelRotation(model, window.scrollY);
-        },
-        undefined,
-        (error) => {
+            renderSharedLayer(getSharedLayer(sceneEl));
+        })
+        .catch((error) => {
             console.error(`Parallax model failed to load (${modelUrl})`, error);
             el.dataset.modelError = 'load-failed';
-        },
-    );
-
-    renderModel(model);
+        });
 
     return model;
 }
@@ -156,52 +170,31 @@ function fitCameraToGroup(model) {
     model.camera.updateProjectionMatrix();
 }
 
-function resizeModel(model) {
-    const { width, height } = model.el.getBoundingClientRect();
-    const safeWidth = Math.max(1, width);
-    const safeHeight = Math.max(1, height);
-
-    model.camera.aspect = safeWidth / safeHeight;
-    model.camera.updateProjectionMatrix();
-    model.renderer.setSize(safeWidth, safeHeight, false);
-
-    if (model.loaded) {
-        fitCameraToGroup(model);
-    }
-
-    renderModel(model);
-}
-
 function cacheModelMetrics(model) {
-    const sceneEl = model.sceneEl;
-    model.sceneTop = sceneEl.getBoundingClientRect().top + window.scrollY;
-    model.sceneHeight = Math.max(1, sceneEl.offsetHeight);
+    model.sceneTop = model.sceneEl.getBoundingClientRect().top + window.scrollY;
+    model.sceneHeight = Math.max(1, model.sceneEl.offsetHeight);
 }
 
 function updateModelRotation(model, scrollY) {
     cacheModelMetrics(model);
 
-    const sceneCenter = model.sceneTop + model.sceneHeight / 2;
-    const relativeY = scrollY + window.innerHeight / 2 - sceneCenter;
+    const wrapRect = model.wrapEl?.getBoundingClientRect();
+    const itemCenter = wrapRect
+        ? wrapRect.top + scrollY + wrapRect.height / 2
+        : model.sceneTop + model.sceneHeight / 2;
+    const relativeY = scrollY + window.innerHeight / 2 - itemCenter;
     const angle = relativeY * SCROLL_ROTATE_RADIANS_PER_PX;
 
     model.group.rotation.x = angle * model.rotateX;
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
-    renderModel(model);
-}
-
-function renderModel({ renderer, scene, camera }) {
-    renderer.render(scene, camera);
 }
 
 function disposeModel(model) {
-    model.el.replaceChildren();
     model.group.traverse((object) => {
         object.geometry?.dispose();
         disposeMaterial(object.material);
     });
-    model.renderer.dispose();
 }
 
 function disposeMaterial(material) {
@@ -211,6 +204,10 @@ function disposeMaterial(material) {
     }
 
     material?.dispose?.();
+}
+
+function hostAttr(el, name) {
+    return el.getAttribute(name);
 }
 
 function readFiniteNumber(value, fallback) {
