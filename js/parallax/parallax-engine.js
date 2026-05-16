@@ -41,10 +41,10 @@ export function createParallaxEngine({
      * @param {'x'|'y'|'xy'} [options.axis='y'] Movement axis.
      * @param {Element|null} [options.sceneEl=null] Scene used for position calculations and visibility.
      */
-    function registerParallaxItem(el, { speed = 0.5, axis = 'y', sceneEl = null } = {}) {
+    function registerParallaxItem(el, { axis = 'y', sceneEl = null } = {}) {
         const entry = {
             el,
-            speed: readFiniteNumber(speed, 0.5),
+            speed: readItemSpeed(el),
             axis: normalizeAxis(axis),
             sceneEl,
             sceneTop: 0,
@@ -192,9 +192,11 @@ export function createParallaxEngine({
         for (const item of items) {
             if (!item.active) continue;
 
-            const sceneCenter = item.sceneTop + item.sceneHeight / 2;
-            const relativeY = scrollY + halfVh - sceneCenter;
-            const offset = relativeY * (item.speed - 1);
+            const speed = readItemSpeed(item.el);
+            const rect = item.el.getBoundingClientRect();
+            const itemCenter = rect.top + scrollY + rect.height / 2;
+            const relativeY = scrollY + halfVh - itemCenter;
+            const offset = relativeY * (speed - 1);
 
             if (item.axis === 'x') {
                 item.el.style.transform = `translateX(${offset}px)`;
@@ -217,6 +219,10 @@ export function createParallaxEngine({
 function readFiniteNumber(value, fallback) {
     const parsed = typeof value === 'number' ? value : parseFloat(value);
     return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function readItemSpeed(el) {
+    return readFiniteNumber(el.getAttribute('data-speed'), 0.5);
 }
 
 function normalizeAxis(axis) {

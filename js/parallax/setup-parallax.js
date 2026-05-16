@@ -191,8 +191,7 @@ function registerItem(el, roots, config, engine) {
 
     applyFloaterVars(el);
     engine.registerParallaxItem(el, {
-        speed: readFiniteNumber(el.dataset.speed, 0.5),
-        axis: el.dataset.axis ?? 'y',
+        axis: el.getAttribute('data-axis') ?? 'y',
         sceneEl: findSceneEl(el, roots, config.sceneSelector),
     });
 }
@@ -204,8 +203,8 @@ function findSceneEl(el, roots, sceneSelector) {
 }
 
 function applyFloaterVars(el) {
-    setOptionalStyleVar(el, 'floaterX', '--floater-x');
-    setOptionalStyleVar(el, 'floaterY', '--floater-y');
+    setOptionalStyleVarFromAttr(el, 'data-floater-x', '--floater-x');
+    setOptionalStyleVarFromAttr(el, 'data-floater-y', '--floater-y');
     setOptionalStyleVar(el, 'floaterZ', '--floater-z');
     setOptionalStyleVar(el, 'floaterRotateX', '--floater-rotate-x');
     setOptionalStyleVar(el, 'floaterRotateY', '--floater-rotate-y');
@@ -215,6 +214,11 @@ function applyFloaterVars(el) {
 
 function setOptionalStyleVar(item, datasetKey, cssVar) {
     const value = item.dataset[datasetKey];
+    if (value) item.style.setProperty(cssVar, value);
+}
+
+function setOptionalStyleVarFromAttr(item, attr, cssVar) {
+    const value = item.getAttribute(attr);
     if (value) item.style.setProperty(cssVar, value);
 }
 

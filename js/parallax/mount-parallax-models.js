@@ -34,17 +34,17 @@ function mountModel(target, model) {
     wrap.dataset.enter = 'none';
     wrap.dataset.exit = 'none';
 
-    setDataAttribute(wrap, 'speed', model.speed);
-    setDataAttribute(wrap, 'floaterX', model.floaterX);
-    setDataAttribute(wrap, 'floaterY', model.floaterY);
+    setDataAttr(wrap, 'data-speed', model.speed);
+    setDataAttr(wrap, 'data-floater-x', model.floaterX);
+    setDataAttr(wrap, 'data-floater-y', model.floaterY);
 
     const host = document.createElement('div');
     host.className = 'parallax-model-host';
-    setDataAttribute(host, 'parallaxModel', model.src);
-    setDataAttribute(host, 'modelFit', model.fit);
-    setDataAttribute(host, 'modelRotateX', model.rotateX);
-    setDataAttribute(host, 'modelRotateY', model.rotateY);
-    setDataAttribute(host, 'modelRotateZ', model.rotateZ);
+    setDataAttr(host, 'data-parallax-model', model.src);
+    setDataAttr(host, 'data-model-fit', model.fit);
+    setDataAttr(host, 'data-model-rotate-x', model.rotateX);
+    setDataAttr(host, 'data-model-rotate-y', model.rotateY);
+    setDataAttr(host, 'data-model-rotate-z', model.rotateZ);
 
     if (model.hostWidth) {
         host.style.width = model.hostWidth;
@@ -59,7 +59,7 @@ function mountModel(target, model) {
     return wrap;
 }
 
-function setDataAttribute(el, key, value) {
+function setDataAttr(el, name, value) {
     if (value === undefined || value === null || value === '') return;
-    el.dataset[key] = String(value);
+    el.setAttribute(name, String(value));
 }
