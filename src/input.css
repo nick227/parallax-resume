@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@source "../index.html";
+@source "../js/**/*.js";
+
+@import "./css/fonts.css";
+@import "./css/tokens.css";
+@import "./css/base.css";
+@import "./css/motion.css";
+
+@layer components {
+    @import "./css/type.css";
+    @import "./css/panel.css";
+    @import "./css/home.css";
+    @import "./css/welcome.css";
+    @import "./css/character.css";
+    @import "./css/header.css";
+    @import "./css/parallax.css";
+    @import "./css/parallax-floaters.css";
+}
+
+@import "./css/theme-light.css";
+@import "./css/performance.css";

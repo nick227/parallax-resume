@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Meta -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nick Rios, principal engineer: systems architecture, AI and API platforms, forms and publishing, broadcast and enterprise operations. Portfolio overview and contact.">
+
+    <!-- Fonts (self-hosted; latin + latin-ext subsets) -->
+    <link rel="preload" href="./fonts/roboto-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/tailwind.css">
+
+    <title>Nick Rios — Principal engineer</title>
+</head>
+<body class="m-0 min-h-screen w-full p-0 text-neutral-900 antialiased">
+
+    <!-- Site header: name + contact links -->
+    <header data-shrinking-header class="site-header sticky top-0 z-[999] flex w-full items-center justify-between border-b border-edge bg-white px-[2%]">
+        <span data-shrinking-header-text class="title font-display font-extralight">Nick Rios</span>
+        <a href="tel:(737) 207-2022" target="_blank" data-shrinking-header-text class="title font-display font-extralight">(737) 207-2022</a>
+        <a href="https://medium.com/@nick.rios" target="_blank" rel="noopener noreferrer" data-shrinking-header-text class="title font-display font-extralight">medium</a>
+        <a href="https://github.com/nick227/" target="_blank" rel="noopener noreferrer" data-shrinking-header-text class="title font-display font-extralight">github</a>
+    </header>
+
+    <!-- Shared backdrop layer (welcome + character panels) -->
+    <div class="layout-backdrop layout" aria-hidden="true"></div>
+
+    <!-- Hero: headline, signals, resume link -->
+    <section class="home layout" aria-label="Nick Rios Resume" id="home">
+        <div class="inner">
+            <p class="badge fade" data-fade="slow">
+                <span>Principal Engineer</span>
+                <strong>AI, APIs, forms, platforms</strong>
+            </p>
+            <h1 class="display fade" data-fade="headline">
+                Enterprise applications designed &amp; built for speed and reliability.
+            </h1>
+            <p class="subhead fade" data-fade="medium">
+                Studio-quality UX for people, resilient DX for developers, and systems that can survive real operational pressure.
+            </p>
+            <div class="signal nick fade" data-fade="quick">
+                <span class="shape green" aria-hidden="true"></span>
+                <span class="value">Human-first systems</span>
+            </div>
+            <div class="signal builder fade" data-fade="faster">
+                <span class="shape yellow" aria-hidden="true"></span>
+                <span class="value yellow">Fast, durable delivery</span>
+            </div>
+        </div>
+        <a href="./nick-rios-resume.pdf" target="_blank">resume</a>
+    </section>
+
+    <!-- Character navigator: menu + detail panels -->
+    <section
+        id="character-main"
+        class="layout-character layout"
+        aria-label="Character navigator"
+        data-parallax-root
+    >
+        <div data-character-mount></div>
+        <div
+            class="parallax-floater parallax-model-floater"
+            data-parallax
+            data-parallax-model="./3d/STARBUCKS_COFFEE.glb"
+            data-speed="-1.33"
+            data-floater-x="8vw"
+            data-floater-y="95vh"
+            data-floater-scale="1"
+            data-model-rotate-x="0.2"
+            data-model-rotate-y="2.5"
+            data-enter="none"
+            data-exit="none"
+        ></div>
+    </section>
+
+    <!-- Welcome: topic menu + left/right panel slots -->
+    <section id="welcome-main" class="layout-welcome layout welcome-row" aria-label="Portfolio sections">
+        <div class="side left idle"></div>
+        <div class="menu">
+            <ul class="welcome"></ul>
+        </div>
+        <div class="side right idle"></div>
+    </section>
+
+    <!-- Parallax highlights strip -->
+    <section
+        class="layout-parallax"
+        aria-label="Portfolio highlights"
+        id="highlights"
+        data-parallax-scene
+        data-parallax-boundary="0.55"
+        data-parallax-hysteresis="0.08"
+        data-enter="fade-up"
+        data-exit="fade-down"
+        data-backdrop-color="#0b0f1a"
+        data-backdrop-transition="600"
+    >
+        <div class="parallax-up">
+            <h2 data-parallax data-speed="0.55">NICHOLAS JAY RIOS</h2>
+            <h2 data-parallax data-speed="0.55">ENGINEERING</h2>
+            <h2 data-parallax data-speed="0.55">(737)207-2022 @ATXNICK</h2>
+            <h2 data-parallax data-speed="0.55">NICHOLAS.JAY.RIOS@GMAIL.COM</h2>
+            <p data-parallax data-speed="0.78">Twenty years delivering infrastructure for media, enterprise, and AI product systems.</p>
+        </div>
+    </section>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>

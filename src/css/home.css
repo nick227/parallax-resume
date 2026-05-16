@@ -1,0 +1,253 @@
+@layer components {
+    .home {
+        --home-scroll: 0;
+        min-height: 94vh;
+        display: grid;
+        place-items: center;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        padding: clamp(2.25rem, 5vw, 5rem) clamp(1rem, 4vw, 4.25rem);
+        background:
+            linear-gradient(180deg, rgb(245 243 255 / 0.98), rgb(238 242 255 / 0.94)),
+            #f5f3ff;
+        color: var(--color-ink);
+    }
+
+    .home::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: 0.5;
+        background-image:
+            linear-gradient(rgb(15 23 42 / 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    }
+
+    .home .inner {
+        width: min(100%, 92rem);
+        min-height: min(720px, 78vh);
+        display: grid;
+        grid-template-rows: auto auto auto;
+        align-content: center;
+        justify-items: center;
+        position: relative;
+        padding-block: clamp(1.5rem, 4vw, 3.5rem);
+    }
+
+    .home .badge {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        min-height: 2.75rem;
+        margin: 0 0 clamp(1.4rem, 3vw, 2.4rem);
+        padding: 0.56rem 1.1rem;
+        border: 1px solid rgb(15 23 42 / 0.1);
+        border-radius: 999px;
+        background: rgb(255 255 255 / 0.45);
+        box-shadow: 0 12px 34px rgb(79 70 229 / 0.07);
+        font-family: var(--font-rail-body);
+        font-size: clamp(0.78rem, 1.6vw, 1.2rem);
+        font-weight: 750;
+        line-height: 1.15;
+        text-align: center;
+        backdrop-filter: blur(12px);
+    }
+
+    .home .badge span {
+        color: #ef4444;
+    }
+
+    .home .badge strong {
+        margin-left: 0.42rem;
+        color: var(--color-ink);
+        font-weight: 750;
+    }
+
+    .home h1.display {
+        max-width: 19.25ch;
+        font-family: var(--font-mono-menu);
+        font-size: clamp(3rem, 6.5vw, 7rem);
+        font-weight: 500;
+        line-height: 0.98;
+        letter-spacing: 0;
+        text-align: center;
+    }
+
+    .home .subhead {
+        max-width: 60rem;
+        margin: clamp(1.15rem, 2.6vw, 2rem) 0 0;
+        font-family: var(--font-rail-body);
+        font-size: clamp(1.12rem, 2.3vw, 1.85rem);
+        font-weight: 500;
+        line-height: 1.38;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    .home .signal {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        translate: var(--accent-x, 0) var(--accent-y, 0);
+    }
+
+    .home .signal.nick {
+        --accent-x: var(--home-accent-nick-x, 0);
+        --accent-y: var(--home-accent-nick-y, 0);
+        left: clamp(1rem, 9vw, 9rem);
+        top: 42%;
+        rotate: -6deg;
+    }
+
+    .home .signal.builder {
+        --accent-x: var(--home-accent-builder-x, 0);
+        --accent-y: var(--home-accent-builder-y, 0);
+        right: clamp(1rem, 8vw, 8rem);
+        bottom: 19%;
+        rotate: 4deg;
+    }
+
+    .home .shape {
+        flex: 0 0 auto;
+        width: clamp(1.8rem, 3.5vw, 2.6rem);
+        height: clamp(1.8rem, 3.5vw, 2.6rem);
+        box-shadow:
+            0 2px 0 rgb(255 255 255 / 0.95) inset,
+            0 12px 28px rgb(15 23 42 / 0.14);
+    }
+
+    .home .shape.green {
+        border-radius: 62% 38% 48% 52% / 42% 56% 44% 58%;
+        background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    .home .shape.yellow {
+        border-radius: 0.55rem;
+        background: linear-gradient(135deg, #fde047, #facc15);
+        clip-path: polygon(50% 0, 100% 28%, 82% 100%, 16% 88%, 0 22%);
+        rotate: 10deg;
+    }
+
+    .home .value {
+        max-width: 12.5rem;
+        padding: 0.58rem 0.86rem;
+        border-radius: 999px;
+        border: 1px solid rgb(255 255 255 / 0.6);
+        background: rgb(16 185 129 / 0.92);
+        box-shadow: 0 10px 22px rgb(16 185 129 / 0.18);
+        color: #ffffff;
+        font-family: var(--font-rail-body);
+        font-size: clamp(0.78rem, 1.35vw, 1rem);
+        font-weight: 800;
+        line-height: 1.08;
+        text-align: center;
+        text-wrap: balance;
+    }
+
+    .home .value.yellow {
+        background: rgb(250 204 21 / 0.94);
+        box-shadow: 0 10px 22px rgb(250 204 21 / 0.22);
+        color: var(--color-ink);
+    }
+
+    .fade {
+        --fade-opacity: 1;
+        --fade-y: 0px;
+        --fade-scale: 1;
+        opacity: var(--fade-opacity);
+        transform: translate3d(0, var(--fade-y), 0) scale(var(--fade-scale));
+        transition: opacity 80ms linear, transform 80ms linear;
+        will-change: opacity, transform;
+    }
+
+    .fade[data-fade="slow"] {
+        --fade-opacity: var(--home-fade-slow, 1);
+        --fade-y: var(--home-y-slow, 0px);
+        --fade-scale: var(--home-scale-slow, 1);
+    }
+
+    .fade[data-fade="headline"] {
+        --fade-opacity: var(--home-fade-headline, 1);
+        --fade-y: var(--home-y-headline, 0px);
+        --fade-scale: var(--home-scale-headline, 1);
+    }
+
+    .fade[data-fade="medium"] {
+        --fade-opacity: var(--home-fade-medium, 1);
+        --fade-y: var(--home-y-medium, 0px);
+        --fade-scale: var(--home-scale-medium, 1);
+    }
+
+    .fade[data-fade="quick"] {
+        --fade-opacity: var(--home-fade-quick, 1);
+        --fade-y: var(--home-y-quick, 0px);
+        --fade-scale: var(--home-scale-quick, 1);
+    }
+
+    .fade[data-fade="faster"] {
+        --fade-opacity: var(--home-fade-faster, 1);
+        --fade-y: var(--home-y-faster, 0px);
+        --fade-scale: var(--home-scale-faster, 1);
+    }
+
+    .layout-character,
+    .layout-character.layout {
+        height: 300vh;
+        min-height: 300vh;
+        position: relative;
+        isolation: isolate;
+        background:
+            radial-gradient(circle at 18% 20%, rgb(52 211 153 / 0.18), transparent 29%),
+            radial-gradient(circle at 82% 76%, rgb(250 204 21 / 0.16), transparent 30%),
+            linear-gradient(145deg, #050505 0%, #101318 54%, #17120a 100%);
+        color: #f8fafc;
+    }
+
+    @media (max-width: 760px) {
+        .home {
+            min-height: 92vh;
+            padding-inline: 1rem;
+        }
+
+        .home .inner {
+            min-height: 72vh;
+            justify-items: start;
+            align-content: center;
+        }
+
+        .home .badge,
+        .home h1.display,
+        .home .subhead {
+            text-align: left;
+        }
+
+        .home h1.display {
+            font-size: clamp(3.2rem, 17vw, 5.8rem);
+        }
+
+        .home .signal.nick {
+            left: 1rem;
+            top: auto;
+            bottom: clamp(0.75rem, 5vw, 2rem);
+        }
+
+        .home .signal.builder {
+            right: 1rem;
+            bottom: clamp(4.2rem, 18vw, 6rem);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .fade {
+            opacity: 1;
+            transform: none;
+            transition: none;
+            will-change: auto;
+        }
+    }
+}

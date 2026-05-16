@@ -1,0 +1,142 @@
+@layer components {
+    .layout-parallax {
+        position: relative;
+        z-index: 1;
+    }
+
+    .layout-parallax[data-parallax-scene] {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background-color: transparent;
+    }
+
+    .parallax-up {
+        position: relative;
+        z-index: 2;
+        width: min(90vw, 1100px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: clamp(1.5rem, 4vw, 3rem);
+        color: var(--color-surface);
+    }
+
+    .parallax-up h2 {
+        --parallax-delay: 0.13s;
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(3.5rem, 10vw, 9rem);
+        line-height: 0.92;
+        letter-spacing: -0.04em;
+        white-space: pre-line;
+        text-wrap: balance;
+        opacity: 0;
+        translate: 0 var(--parallax-travel);
+        transition:
+            opacity var(--parallax-duration) var(--ease-smooth) 0.13s,
+            translate var(--parallax-duration) var(--ease-smooth) 0.13s;
+    }
+
+    .parallax-up p {
+        --parallax-delay: 0.28s;
+        margin: 0;
+        max-width: 38ch;
+        font-size: clamp(1.05rem, 2vw, 1.4rem);
+        font-weight: 400;
+        line-height: 1.55;
+        opacity: 0;
+        translate: 0 var(--parallax-travel);
+        transition:
+            opacity var(--parallax-duration) var(--ease-smooth) 0.28s,
+            translate var(--parallax-duration) var(--ease-smooth) 0.28s;
+    }
+
+    [data-parallax-animation] {
+        --parallax-enter-opacity: 1;
+        --parallax-exit-opacity: 0;
+        --parallax-scale-in: 1;
+        --parallax-scale-out: 0.96;
+        opacity: var(--parallax-exit-opacity);
+        transition:
+            opacity var(--parallax-duration) ease var(--parallax-delay, 0s),
+            translate var(--parallax-duration) var(--ease-smooth) var(--parallax-delay, 0s),
+            scale var(--parallax-duration) var(--ease-smooth) var(--parallax-delay, 0s);
+        will-change: opacity, translate, scale, transform;
+    }
+
+    [data-parallax-animation="none"] {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+        transition: none;
+    }
+
+    [data-parallax-phase="enter"][data-parallax-animation="fade"],
+    [data-parallax-phase="enter"][data-parallax-animation="fade-up"],
+    [data-parallax-phase="enter"][data-parallax-animation="fade-down"],
+    [data-parallax-phase="enter"][data-parallax-animation="slide-left"],
+    [data-parallax-phase="enter"][data-parallax-animation="slide-right"],
+    [data-parallax-phase="enter"][data-parallax-animation="zoom"] {
+        opacity: var(--parallax-enter-opacity);
+        translate: 0 0;
+        scale: var(--parallax-scale-in);
+    }
+
+    [data-parallax-phase="exit"][data-parallax-animation="fade"] {
+        opacity: var(--parallax-exit-opacity);
+        translate: 0 0;
+        scale: var(--parallax-scale-in);
+    }
+
+    [data-parallax-phase="exit"][data-parallax-animation="fade-up"] {
+        opacity: var(--parallax-exit-opacity);
+        translate: 0 calc(var(--parallax-travel) * -1);
+        scale: var(--parallax-scale-in);
+    }
+
+    [data-parallax-phase="exit"][data-parallax-animation="fade-down"] {
+        opacity: var(--parallax-exit-opacity);
+        translate: 0 var(--parallax-travel);
+        scale: var(--parallax-scale-in);
+    }
+
+    [data-parallax-phase="exit"][data-parallax-animation="slide-left"] {
+        opacity: var(--parallax-exit-opacity);
+        translate: calc(var(--parallax-travel) * -1) 0;
+        scale: var(--parallax-scale-in);
+    }
+
+    [data-parallax-phase="exit"][data-parallax-animation="slide-right"] {
+        opacity: var(--parallax-exit-opacity);
+        translate: var(--parallax-travel) 0;
+        scale: var(--parallax-scale-in);
+    }
+
+    [data-parallax-phase="exit"][data-parallax-animation="zoom"] {
+        opacity: var(--parallax-exit-opacity);
+        translate: 0 0;
+        scale: var(--parallax-scale-out);
+    }
+
+    .layout-parallax[data-entered] .parallax-up h2,
+    .layout-parallax[data-parallax-state="entered"] .parallax-up h2 {
+        opacity: 1;
+        translate: 0 0;
+    }
+
+    .layout-parallax[data-entered] .parallax-up p,
+    .layout-parallax[data-parallax-state="entered"] .parallax-up p {
+        opacity: 0.72;
+        translate: 0 0;
+    }
+
+    [data-parallax] {
+        will-change: transform;
+    }
+}

@@ -1,0 +1,42 @@
+@layer components {
+    .site-header {
+        height: 6vh;
+        min-height: 3vh;
+        overflow: hidden;
+        transition:
+            height 120ms ease-out,
+            min-height 120ms ease-out;
+    }
+
+    .site-header.reduced {
+        height: 3vh;
+    }
+
+    .site-header .title {
+        font-size: var(--text-5xl);
+        white-space: nowrap;
+        line-height: 1;
+        transition: font-size 120ms ease-out;
+    }
+
+    .site-header.reduced .title {
+        font-size: calc(var(--text-5xl) * 0.5);
+    }
+
+    .site-header a[data-shrinking-header-text] {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .site-header a[data-shrinking-header-text]:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.12em;
+    }
+
+    .site-header a[data-shrinking-header-text]:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+}

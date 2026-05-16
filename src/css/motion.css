@@ -1,0 +1,67 @@
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-1%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes character-nod {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 0 0.5rem;
+    }
+}
+
+@keyframes character-laugh {
+    0%,
+    100% {
+        translate: 0 0;
+        scale: 1 1;
+    }
+    50% {
+        translate: 0 -0.45rem;
+        scale: 1.05 0.96;
+    }
+}
+
+@keyframes character-exclaim {
+    0%,
+    100% {
+        box-shadow:
+            0 2px 0 rgb(255 255 255 / 0.24) inset,
+            0 26px 70px rgb(0 0 0 / 0.45),
+            0 0 0 1px rgb(255 255 255 / 0.08);
+    }
+    50% {
+        box-shadow:
+            0 2px 0 rgb(255 255 255 / 0.28) inset,
+            0 30px 76px rgb(0 0 0 / 0.48),
+            0 0 0 9px rgb(167 139 250 / 0.18);
+    }
+}
+
+@keyframes character-glitch {
+    0%,
+    100% {
+        transform: skewX(0deg);
+    }
+    50% {
+        transform: skewX(-7deg);
+    }
+}
+
+@keyframes character-sprite {
+    from {
+        background-position-x: 0%;
+    }
+    to {
+        background-position-x: 114.285714%;
+    }
+}

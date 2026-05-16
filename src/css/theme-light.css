@@ -1,0 +1,91 @@
+:root[data-welcome-tone="light"] .panel {
+    color: var(--color-ink);
+    text-shadow: none;
+}
+
+:root[data-welcome-tone="light"] .index {
+    color: var(--color-ink);
+    text-shadow: none;
+}
+
+:root[data-welcome-tone="light"] .index strong {
+    color: var(--color-ink);
+}
+
+:root[data-welcome-tone="light"] .panel .surface {
+    background: rgb(0 0 0 / 0.045);
+    border-color: rgb(0 0 0 / 0.1);
+}
+
+:root[data-welcome-tone="light"] .panel .media {
+    box-shadow: 0 16px 36px rgb(0 0 0 / 0.12);
+}
+
+:root[data-welcome-tone="light"] .panel .media figcaption {
+    color: rgb(51 65 85 / 0.95);
+    background: rgb(248 250 252 / 0.96);
+    border-top-color: rgb(0 0 0 / 0.08);
+}
+
+:root[data-welcome-tone="light"] .panel .card {
+    border-color: rgb(0 0 0 / 0.1);
+    background:
+        linear-gradient(145deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.72)),
+        rgb(255 255 255 / 0.85);
+    box-shadow:
+        0 1px 0 rgb(255 255 255 / 0.9) inset,
+        0 10px 24px rgb(15 23 42 / 0.08);
+}
+
+:root[data-welcome-tone="light"] .panel .card:hover {
+    border-color: rgb(0 0 0 / 0.16);
+    box-shadow:
+        0 1px 0 rgb(255 255 255 / 0.95) inset,
+        0 14px 28px rgb(15 23 42 / 0.12);
+}
+
+:root[data-welcome-tone="light"] .panel .card .dot {
+    box-shadow: 0 0 0 3px rgb(15 23 42 / 0.07);
+}
+
+:root[data-welcome-tone="light"] .panel .pill {
+    border-color: rgb(15 23 42 / 0.16);
+    background:
+        linear-gradient(135deg, rgb(255 255 255 / 0.92), rgb(248 250 252 / 0.7)),
+        rgb(226 232 240 / 0.82);
+    color: rgb(15 23 42 / 0.9);
+    box-shadow: 0 8px 18px rgb(15 23 42 / 0.08);
+}
+
+:root[data-welcome-tone="light"] .panel .timeline .dot {
+    background: #fafaf9;
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--accent, var(--accent-violet)) 12%, transparent),
+        0 2px 10px rgb(0 0 0 / 0.08);
+}
+
+:root[data-welcome-tone="light"] .panel > header h1.display,
+:root[data-welcome-tone="light"] .panel > section h2.display {
+    color: rgb(30 41 59 / 0.95);
+}
+
+:root[data-welcome-tone="light"] .panel > header .muted,
+:root[data-welcome-tone="light"] .panel > section p.muted,
+:root[data-welcome-tone="light"] .panel > header + p.lead {
+    color: rgb(71 85 105 / 0.85);
+}
+
+:root[data-welcome-tone="light"] .panel .media iframe {
+    background: rgb(0 0 0 / 0.05);
+}
+
+:root[data-welcome-tone="light"] .panel .grid.media .media {
+    border-color: rgb(0 0 0 / 0.12);
+    background: rgb(0 0 0 / 0.04);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 0.1);
+}
+
+:root[data-welcome-tone="light"] .panel .grid.media .media figcaption {
+    color: rgb(71 85 105 / 0.95);
+    border-bottom: 1px solid rgb(0 0 0 / 0.08);
+}

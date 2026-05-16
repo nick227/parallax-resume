@@ -1,0 +1,71 @@
+@theme {
+    /* Typography */
+    --font-display: "Roboto Condensed", ui-sans-serif, system-ui, sans-serif;
+    --font-mono-menu: ui-monospace, "Cascadia Code", "Consolas", monospace;
+    --font-rail-body: ui-sans-serif, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+    /* Site chrome */
+    --color-surface: #ffffff;
+    --color-canvas: #f5f5f4;
+    --color-panel: #d6d3d1;
+    --color-edge: #78716c;
+    --color-ink: #050505;
+    --color-accent: #6d28d9;
+    --color-accent-hover: #7c3aed;
+    --color-pressed: #57534e;
+
+    /* Welcome layout */
+    --welcome-shift-duration: 650ms;
+    --welcome-shift-easing: cubic-bezier(0.22, 1, 0.36, 1);
+    --welcome-interaction-duration: 220ms;
+    --welcome-left-w: 14vw;
+    --welcome-right-w: 50vw;
+
+    /* Panel spacing */
+    --space-panel-y: clamp(1.75rem, 4.5vw, 3.25rem);
+    --space-panel-x: clamp(1.35rem, 3.5vw, 2.85rem);
+    --shadow-media: 0 18px 40px rgb(0 0 0 / 0.22);
+
+    /* Panel (dark rail) */
+    --color-panel-deep: #030712;
+    --color-panel-ink: rgb(248 250 252 / 0.95);
+    --color-panel-caption: rgb(226 232 240 / 0.92);
+    --color-panel-subtle: rgb(203 213 225 / 0.88);
+    --color-panel-faint: rgb(203 213 225 / 0.7);
+    --color-panel-slate: rgb(15 23 42);
+    --surface-panel: rgb(255 255 255 / 0.07);
+    --surface-card: rgb(15 23 42 / 0.22);
+    --border-panel: rgb(255 255 255 / 0.14);
+    --border-panel-strong: rgb(255 255 255 / 0.16);
+    --border-panel-soft: rgb(255 255 255 / 0.1);
+    --accent-default: #94a3b8;
+
+    /* Language / repo card accents */
+    --lang-typescript: #60a5fa;
+    --lang-javascript: #facc15;
+    --lang-python: #34d399;
+
+    /* Timeline company accents */
+    --accent-violet: #6d28d9;
+    --accent-teal: #0d9488;
+    --accent-orange: #ea580c;
+    --accent-stone: #78716c;
+    --accent-sky: #0ea5e9;
+
+    /* Bento chip borders (tech panel) */
+    --accent-indigo: rgb(129 140 248 / 0.45);
+    --accent-cyan: rgb(0 148 175 / 0.55);
+    --accent-sky-border: rgb(56 189 248 / 0.5);
+    --accent-purple: rgb(192 132 252 / 0.45);
+
+    /* Radii */
+    --radius-card: 8px;
+    --radius-surface: 12px;
+    --radius-media: 14px;
+
+    /* Motion */
+    --duration-ui: 180ms;
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --parallax-travel: 28px;
+    --parallax-duration: 0.9s;
+}

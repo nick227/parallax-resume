@@ -1,0 +1,122 @@
+@layer components {
+    .display {
+        font-family: var(--font-display);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        text-wrap: balance;
+    }
+
+    .kicker {
+        font-family: var(--font-mono-menu);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+    }
+
+    .lead {
+        font-weight: 600;
+        line-height: 1.42;
+        opacity: 0.94;
+    }
+
+    .muted {
+        font-weight: 500;
+        line-height: 1.5;
+        opacity: 0.88;
+    }
+
+    .meta {
+        font-family: var(--font-mono-menu);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        opacity: 0.82;
+    }
+
+    .panel header {
+        margin: 0 0 clamp(1.35rem, 2.8vw, 2.1rem);
+    }
+
+    .panel header .display {
+        font-size: clamp(2.1rem, 5.8vw, 3.75rem);
+        line-height: 1.02;
+    }
+
+    .panel header .lead {
+        margin: clamp(0.65rem, 1.5vw, 1rem) 0 0;
+        max-width: 42ch;
+        font-size: clamp(1.05rem, 2.15vw, 1.4rem);
+    }
+
+    .panel header .muted {
+        margin: clamp(0.55rem, 1.3vw, 0.85rem) 0 0;
+        max-width: 52ch;
+        font-size: clamp(0.95rem, 1.85vw, 1.15rem);
+        line-height: 1.48;
+    }
+
+    .panel header .muted code {
+        font-family: var(--font-mono-menu);
+        font-size: 0.88em;
+        font-weight: 600;
+    }
+
+    .panel .blocks h3 {
+        display: flow-root;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.55rem;
+    }
+
+    .panel .blocks p {
+        font-size: clamp(0.98rem, 1.65vw, 1.12rem);
+        line-height: 1.58;
+        font-weight: 500;
+        opacity: 0.95;
+    }
+
+    .panel .card .kicker {
+        font-size: clamp(0.6rem, 1vw, 0.68rem);
+        letter-spacing: 0.12em;
+        line-height: 1.25;
+        opacity: 0.68;
+    }
+
+    .panel .card .display {
+        font-size: clamp(1.1rem, 2.2vw, 1.38rem);
+        line-height: 1.05;
+        letter-spacing: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .panel .hero .kicker {
+        font-size: clamp(0.62rem, 1.05vw, 0.72rem);
+        letter-spacing: 0.2em;
+        color: rgb(148 163 184 / 0.95);
+    }
+
+    .panel .hero .display {
+        margin: clamp(0.45rem, 1.2vw, 0.75rem) 0 0;
+        font-size: clamp(1.35rem, 3.4vw, 2.15rem);
+        line-height: 1.08;
+        background: linear-gradient(92deg, #e2e8f0 0%, #a5b4fc 38%, #38bdf8 72%, #e2e8f0 100%);
+        background-size: 160% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .panel .timeline .display {
+        font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .panel .timeline .meta {
+        font-size: clamp(0.65rem, 1.1vw, 0.75rem);
+        white-space: nowrap;
+    }
+}
