@@ -2,30 +2,11 @@ import * as THREE from 'three';
 import { loadGltfCached } from './parallax-gltf-cache.js';
 
 const CAMERA_FOV = 35;
-const CAMERA_FIT_PADDING = 1.35;
+const CAMERA_FIT_PADDING = 1.72;
 const MODEL_FIT_BASE_SCALE = 1.65;
 const SCROLL_ROTATE_RADIANS_PER_PX = 0.004;
 const DEFAULT_MODEL_FIT = 1;
 const DEFAULT_MODEL_ROTATE_Y = 1.5;
-const LOG_PREFIX = '[parallax-3d]';
-const LOG_THROTTLE_MS = 300;
-const lastLogAt = new Map();
-
-function countMeshes(object) {
-    let count = 0;
-    object.traverse((node) => {
-        if (node.isMesh) count += 1;
-    });
-    return count;
-}
-
-function logThrottled(key, fn) {
-    const now = performance.now();
-    const last = lastLogAt.get(key) ?? 0;
-    if (now - last < LOG_THROTTLE_MS) return;
-    lastLogAt.set(key, now);
-    fn();
-}
 
 export function setupParallaxModels({ roots, engine, selector = '[data-parallax-model]' } = {}) {
     if (!roots?.length || !engine) return () => {};
@@ -34,10 +15,6 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     if (modelEls.length === 0) return () => {};
 
     const models = modelEls.map((el) => createModelFloater(el));
-    console.log(LOG_PREFIX, 'setup', {
-        count: models.length,
-        hosts: models.map((model) => model.placementId),
-    });
     const unregisterScroll = engine.registerScrollCallback((scrollY) => {
         for (const model of models) {
             updateModelRotation(model, scrollY);
@@ -97,6 +74,7 @@ function createModelFloater(el) {
         sceneTop: 0,
         sceneHeight: 1,
         loaded: false,
+        boundsRadius: 0,
         fit: readPositiveNumber(hostAttr(el, 'data-model-fit'), DEFAULT_MODEL_FIT),
         rotateX: readFiniteNumber(hostAttr(el, 'data-model-rotate-x'), 0),
         rotateY: readFiniteNumber(hostAttr(el, 'data-model-rotate-y'), DEFAULT_MODEL_ROTATE_Y),
@@ -117,11 +95,8 @@ function createModelFloater(el) {
     const modelUrl = resolveModelUrl(hostAttr(el, 'data-parallax-model'));
     if (!modelUrl) {
         el.dataset.modelError = 'missing-url';
-        console.warn(LOG_PREFIX, 'missing-url', model.placementId);
         return model;
     }
-
-    console.log(LOG_PREFIX, 'init', model.placementId, { url: modelUrl });
 
     loadGltfCached(modelUrl)
         .then((root) => {
@@ -129,19 +104,14 @@ function createModelFloater(el) {
             model.group.add(root);
             frameLoadedModel(model);
             model.loaded = true;
-            console.log(LOG_PREFIX, 'loaded', model.placementId, {
-                meshes: countMeshes(model.group),
-                url: modelUrl,
-            });
             resizeModel(model);
             updateModelRotation(model, window.scrollY);
         })
-        .catch((error) => {
-            console.error(LOG_PREFIX, 'load-failed', model.placementId, modelUrl, error);
+        .catch(() => {
             el.dataset.modelError = 'load-failed';
         });
 
-    renderModel(model, 'bootstrap');
+    renderModel(model);
     return model;
 }
 
@@ -159,7 +129,6 @@ function frameLoadedModel(model) {
     const box = new THREE.Box3().setFromObject(model.group);
     if (box.isEmpty()) {
         model.el.dataset.modelError = 'empty-mesh';
-        console.warn(LOG_PREFIX, 'empty-mesh', model.placementId);
         return;
     }
 
@@ -178,13 +147,31 @@ function frameLoadedModel(model) {
 function fitCameraToGroup(model) {
     model.group.updateMatrixWorld(true);
 
-    const sphere = new THREE.Box3().setFromObject(model.group).getBoundingSphere(new THREE.Sphere());
+    const box = new THREE.Box3().setFromObject(model.group);
+    if (box.isEmpty()) return;
+
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    if (sphere.center.lengthSq() > 1e-8) {
+        model.group.position.sub(sphere.center);
+        model.group.updateMatrixWorld(true);
+        box.setFromObject(model.group);
+        box.getBoundingSphere(sphere);
+    }
+
     const radius = Math.max(sphere.radius, 0.001);
-    const fovRad = (model.camera.fov * Math.PI) / 180;
+    model.boundsRadius = radius;
+
+    const aspect = Math.max(model.camera.aspect, 0.01);
+    const vFovRad = (model.camera.fov * Math.PI) / 180;
+    const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
     const padding = CAMERA_FIT_PADDING / model.fit;
-    const distance = (radius / Math.sin(fovRad / 2)) * padding;
+
+    const distanceV = (radius / Math.sin(vFovRad / 2)) * padding;
+    const distanceH = (radius / Math.sin(hFovRad / 2)) * padding;
+    const distance = Math.max(distanceV, distanceH);
 
     model.camera.position.set(0, 0, distance);
+    model.camera.lookAt(0, 0, 0);
     model.camera.near = Math.max(0.01, distance / 100);
     model.camera.far = distance * 20;
     model.camera.updateProjectionMatrix();
@@ -196,9 +183,13 @@ function resizeModel(model) {
     const safeHeight = Math.max(1, height);
 
     model.camera.aspect = safeWidth / safeHeight;
-    model.camera.updateProjectionMatrix();
+    if (model.loaded && model.boundsRadius > 0) {
+        fitCameraToGroup(model);
+    } else {
+        model.camera.updateProjectionMatrix();
+    }
     model.renderer.setSize(safeWidth, safeHeight, false);
-    renderModel(model, 'resize');
+    renderModel(model);
 }
 
 function cacheModelMetrics(model) {
@@ -220,35 +211,10 @@ function updateModelRotation(model, scrollY) {
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
 
-    logThrottled(`rotate:${model.placementId}`, () => {
-        console.log(LOG_PREFIX, 'rotate', model.placementId, {
-            scrollY,
-            relativeY: Math.round(relativeY),
-            angle: angle.toFixed(3),
-            rotation: {
-                x: model.group.rotation.x.toFixed(3),
-                y: model.group.rotation.y.toFixed(3),
-                z: model.group.rotation.z.toFixed(3),
-            },
-            speed: model.wrapEl?.getAttribute('data-speed'),
-        });
-    });
-
-    renderModel(model, 'rotate');
+    renderModel(model);
 }
 
-function renderModel(model, reason = 'render') {
-    const { width, height } = model.el.getBoundingClientRect();
-
-    logThrottled(`render:${model.placementId}`, () => {
-        console.log(LOG_PREFIX, 'render', model.placementId, {
-            reason,
-            loaded: model.loaded,
-            size: { width: Math.round(width), height: Math.round(height) },
-            meshes: countMeshes(model.group),
-        });
-    });
-
+function renderModel(model) {
     model.renderer.render(model.scene, model.camera);
 }
 
