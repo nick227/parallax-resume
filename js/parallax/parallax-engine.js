@@ -42,17 +42,21 @@ export function createParallaxEngine({
      * @param {Element|null} [options.sceneEl=null] Scene used for position calculations and visibility.
      */
     function registerParallaxItem(el, { axis = 'y', sceneEl = null } = {}) {
+        const normalizedAxis = normalizeAxis(axis);
         const entry = {
             el,
             speed: readItemSpeed(el),
-            axis: normalizeAxis(axis),
+            axis: normalizedAxis,
             sceneEl,
             sceneTop: 0,
             sceneHeight: 0,
+            spanTop: 0,
+            spanHeight: 0,
             itemCenterOffset: 0,
             useItemCenter: el.classList.contains('parallax-model-wrap')
                 || el.classList.contains('parallax-floater')
                 || el.classList.contains('side-scroll-effect'),
+            fullWidthSpan: readFullWidthSpan(el, normalizedAxis),
             active: false,
         };
         const observedEl = sceneEl ?? el;
@@ -112,6 +116,13 @@ export function createParallaxEngine({
             item.itemCenterOffset = item.useItemCenter
                 ? getItemCenterOffset(item, metrics.top)
                 : metrics.height / 2;
+
+            if (item.fullWidthSpan) {
+                const spanEl = item.el.closest('.side-scroll-effect-container') ?? item.sceneEl;
+                const spanRect = spanEl.getBoundingClientRect();
+                item.spanTop = spanRect.top + window.scrollY;
+                item.spanHeight = Math.max(1, spanEl.offsetHeight);
+            }
         }
 
         requestTick(true);
@@ -199,6 +210,11 @@ export function createParallaxEngine({
         for (const item of items) {
             if (!item.active) continue;
 
+            if (item.axis === 'x' && item.fullWidthSpan) {
+                item.el.style.transform = `translateX(${computeViewportWidthTranslateX(item, scrollY)}px)`;
+                continue;
+            }
+
             const speed = item.speed;
             const itemCenter = item.useItemCenter
                 ? item.sceneTop + item.itemCenterOffset
@@ -243,6 +259,37 @@ function readFiniteNumber(value, fallback) {
 
 function readItemSpeed(el) {
     return readFiniteNumber(el.getAttribute('data-speed'), 0.5);
+}
+
+function readFullWidthSpan(el, axis) {
+    if (axis !== 'x') return false;
+
+    const span = el.getAttribute('data-parallax-span');
+    if (span === 'viewport') return true;
+    if (span === 'speed') return false;
+
+    return el.classList.contains('side-scroll-effect');
+}
+
+/**
+ * Map scroll through the span band so translateX goes from 0 → -viewportWidth.
+ * Pair with CSS `left: 100vw` (or `100%`) so the item crosses the screen to x=0.
+ *
+ * @param {object} item
+ * @param {number} scrollY
+ */
+function computeViewportWidthTranslateX(item, scrollY) {
+    const viewportWidth = window.innerWidth;
+    const spanTop = item.spanTop || item.sceneTop;
+    const spanHeight = item.spanHeight || item.sceneHeight;
+    const scrollRange = Math.max(1, spanHeight + window.innerHeight);
+    const progress = clamp((scrollY + window.innerHeight - spanTop) / scrollRange, 0, 1);
+
+    return -progress * viewportWidth;
+}
+
+function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
 }
 
 function normalizeAxis(axis) {
