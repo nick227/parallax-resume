@@ -4,14 +4,14 @@ const bufferCache = new Map();
 let loader;
 
 /**
- * Fetch GLB bytes once, parse a fresh scene graph for each caller (avoids clone texture bugs).
+ * Fetch GLB bytes once, parse a fresh scene graph for each caller.
  *
  * @param {string} url Resolved GLB URL.
  * @returns {Promise<import('three').Group>}
  */
-export function loadGltfCached(url) {
+export async function loadGltfCached(url) {
     if (!url) {
-        return Promise.reject(new Error('Missing GLB url'));
+        throw new Error('Missing GLB url');
     }
 
     if (!bufferCache.has(url)) {
@@ -23,10 +23,15 @@ export function loadGltfCached(url) {
         }));
     }
 
+    const buffer = await bufferCache.get(url);
     const resourcePath = url.slice(0, url.lastIndexOf('/') + 1);
 
-    return bufferCache.get(url).then((buffer) => new Promise((resolve, reject) => {
-        loader ??= new GLTFLoader();
-        loader.parse(buffer, resourcePath, (gltf) => resolve(gltf.scene), reject);
-    }));
+    loader ??= new GLTFLoader();
+    const gltf = await loader.parseAsync(buffer, resourcePath);
+
+    if (!gltf?.scene) {
+        throw new Error(`GLTF has no scene: ${url}`);
+    }
+
+    return gltf.scene;
 }

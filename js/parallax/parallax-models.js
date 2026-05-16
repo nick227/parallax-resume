@@ -11,6 +11,22 @@ const LOG_PREFIX = '[parallax-3d]';
 const LOG_THROTTLE_MS = 300;
 const lastLogAt = new Map();
 
+function countMeshes(object) {
+    let count = 0;
+    object.traverse((node) => {
+        if (node.isMesh) count += 1;
+    });
+    return count;
+}
+
+function logThrottled(key, fn) {
+    const now = performance.now();
+    const last = lastLogAt.get(key) ?? 0;
+    if (now - last < LOG_THROTTLE_MS) return;
+    lastLogAt.set(key, now);
+    fn();
+}
+
 export function setupParallaxModels({ roots, engine, selector = '[data-parallax-model]' } = {}) {
     if (!roots?.length || !engine) return () => {};
 
@@ -18,7 +34,10 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     if (modelEls.length === 0) return () => {};
 
     const models = modelEls.map((el) => createModelFloater(el));
-    console.log(LOG_PREFIX, 'setup', { count: models.length, hosts: models.map(modelId) });
+    console.log(LOG_PREFIX, 'setup', {
+        count: models.length,
+        hosts: models.map((model) => model.placementId),
+    });
     const unregisterScroll = engine.registerScrollCallback((scrollY) => {
         for (const model of models) {
             updateModelRotation(model, scrollY);
@@ -70,6 +89,7 @@ function createModelFloater(el) {
         el,
         wrapEl,
         sceneEl,
+        placementId: wrapEl?.dataset.parallaxPlacement ?? 'unknown',
         scene,
         camera,
         renderer,
@@ -97,11 +117,11 @@ function createModelFloater(el) {
     const modelUrl = resolveModelUrl(hostAttr(el, 'data-parallax-model'));
     if (!modelUrl) {
         el.dataset.modelError = 'missing-url';
-        console.warn(LOG_PREFIX, 'missing-url', modelId(model));
+        console.warn(LOG_PREFIX, 'missing-url', model.placementId);
         return model;
     }
 
-    console.log(LOG_PREFIX, 'init', modelId(model), { url: modelUrl });
+    console.log(LOG_PREFIX, 'init', model.placementId, { url: modelUrl });
 
     loadGltfCached(modelUrl)
         .then((root) => {
@@ -109,7 +129,7 @@ function createModelFloater(el) {
             model.group.add(root);
             frameLoadedModel(model);
             model.loaded = true;
-            console.log(LOG_PREFIX, 'loaded', modelId(model), {
+            console.log(LOG_PREFIX, 'loaded', model.placementId, {
                 meshes: countMeshes(model.group),
                 url: modelUrl,
             });
@@ -117,7 +137,7 @@ function createModelFloater(el) {
             updateModelRotation(model, window.scrollY);
         })
         .catch((error) => {
-            console.error(LOG_PREFIX, 'load-failed', modelId(model), modelUrl, error);
+            console.error(LOG_PREFIX, 'load-failed', model.placementId, modelUrl, error);
             el.dataset.modelError = 'load-failed';
         });
 
@@ -139,7 +159,7 @@ function frameLoadedModel(model) {
     const box = new THREE.Box3().setFromObject(model.group);
     if (box.isEmpty()) {
         model.el.dataset.modelError = 'empty-mesh';
-        console.warn(LOG_PREFIX, 'empty-mesh', modelId(model));
+        console.warn(LOG_PREFIX, 'empty-mesh', model.placementId);
         return;
     }
 
@@ -200,8 +220,8 @@ function updateModelRotation(model, scrollY) {
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
 
-    logThrottled(`rotate:${modelId(model)}`, () => {
-        console.log(LOG_PREFIX, 'rotate', modelId(model), {
+    logThrottled(`rotate:${model.placementId}`, () => {
+        console.log(LOG_PREFIX, 'rotate', model.placementId, {
             scrollY,
             relativeY: Math.round(relativeY),
             angle: angle.toFixed(3),
@@ -220,8 +240,8 @@ function updateModelRotation(model, scrollY) {
 function renderModel(model, reason = 'render') {
     const { width, height } = model.el.getBoundingClientRect();
 
-    logThrottled(`render:${modelId(model)}`, () => {
-        console.log(LOG_PREFIX, 'render', modelId(model), {
+    logThrottled(`render:${model.placementId}`, () => {
+        console.log(LOG_PREFIX, 'render', model.placementId, {
             reason,
             loaded: model.loaded,
             size: { width: Math.round(width), height: Math.round(height) },
@@ -230,26 +250,6 @@ function renderModel(model, reason = 'render') {
     });
 
     model.renderer.render(model.scene, model.camera);
-}
-
-function modelId(model) {
-    return model.wrapEl?.dataset.parallaxPlacement ?? 'unknown';
-}
-
-function countMeshes(object) {
-    let count = 0;
-    object.traverse((node) => {
-        if (node.isMesh) count += 1;
-    });
-    return count;
-}
-
-function logThrottled(key, fn) {
-    const now = performance.now();
-    const last = lastLogAt.get(key) ?? 0;
-    if (now - last < LOG_THROTTLE_MS) return;
-    lastLogAt.set(key, now);
-    fn();
 }
 
 function disposeModel(model) {
