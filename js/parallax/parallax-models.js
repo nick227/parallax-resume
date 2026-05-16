@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { loadGltfCached } from './parallax-gltf-cache.js';
 
 const CAMERA_FOV = 35;
-const CAMERA_FIT_PADDING = 1.72;
-const MODEL_FIT_BASE_SCALE = 1.65;
+const CAMERA_FIT_PADDING = 2;
+const ROTATION_PADDING_PER_AXIS = 0.15;
+const MODEL_FIT_BASE_SCALE = 1.55;
 const SCROLL_ROTATE_RADIANS_PER_PX = 0.004;
 const DEFAULT_MODEL_FIT = 1;
 const DEFAULT_MODEL_ROTATE_Y = 1.5;
@@ -15,10 +16,24 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     if (modelEls.length === 0) return () => {};
 
     const models = modelEls.map((el) => createModelFloater(el));
+    const modelByEl = new Map(models.map((m) => [m.el, m]));
+    let renderRafId = null;
+
+    function scheduleRender() {
+        if (renderRafId != null) return;
+        renderRafId = requestAnimationFrame(() => {
+            renderRafId = null;
+            for (const model of models) {
+                if (!model.disposed && model.active) renderModel(model);
+            }
+        });
+    }
+
     const unregisterScroll = engine.registerScrollCallback((scrollY) => {
         for (const model of models) {
             updateModelRotation(model, scrollY);
         }
+        scheduleRender();
     });
     const resizeObserver = new ResizeObserver(() => {
         for (const model of models) {
@@ -26,16 +41,31 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
             cacheModelMetrics(model);
         }
     });
+    const visibilityObserver = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            const model = modelByEl.get(entry.target);
+            if (!model) continue;
+            model.active = entry.isIntersecting;
+            if (model.active) scheduleRender();
+        }
+    }, { rootMargin: '200px 0px 200px 0px' });
 
     for (const model of models) {
         if (model.wrapEl) resizeObserver.observe(model.wrapEl);
         resizeObserver.observe(model.el);
+        visibilityObserver.observe(model.el);
         cacheModelMetrics(model);
         updateModelRotation(model, window.scrollY);
     }
+    scheduleRender();
 
     return function destroyParallaxModels() {
+        if (renderRafId != null) {
+            cancelAnimationFrame(renderRafId);
+            renderRafId = null;
+        }
         unregisterScroll();
+        visibilityObserver.disconnect();
         resizeObserver.disconnect();
         for (const model of models) {
             disposeModel(model);
@@ -74,6 +104,8 @@ function createModelFloater(el) {
         sceneTop: 0,
         sceneHeight: 1,
         loaded: false,
+        disposed: false,
+        active: false,
         boundsRadius: 0,
         fit: readPositiveNumber(hostAttr(el, 'data-model-fit'), DEFAULT_MODEL_FIT),
         rotateX: readFiniteNumber(hostAttr(el, 'data-model-rotate-x'), 0),
@@ -100,14 +132,16 @@ function createModelFloater(el) {
 
     loadGltfCached(modelUrl)
         .then((root) => {
+            if (model.disposed) return;
             delete el.dataset.modelError;
             model.group.add(root);
             frameLoadedModel(model);
             model.loaded = true;
-            resizeModel(model);
             updateModelRotation(model, window.scrollY);
+            resizeModel(model);
         })
         .catch(() => {
+            if (model.disposed) return;
             el.dataset.modelError = 'load-failed';
         });
 
@@ -144,6 +178,16 @@ function frameLoadedModel(model) {
     fitCameraToGroup(model);
 }
 
+function rotationPaddingScale(model) {
+    const rotateExtent = Math.max(
+        Math.abs(model.rotateX),
+        Math.abs(model.rotateY),
+        Math.abs(model.rotateZ),
+    );
+
+    return 1 + rotateExtent * ROTATION_PADDING_PER_AXIS;
+}
+
 function fitCameraToGroup(model) {
     model.group.updateMatrixWorld(true);
 
@@ -164,7 +208,7 @@ function fitCameraToGroup(model) {
     const aspect = Math.max(model.camera.aspect, 0.01);
     const vFovRad = (model.camera.fov * Math.PI) / 180;
     const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
-    const padding = CAMERA_FIT_PADDING / model.fit;
+    const padding = CAMERA_FIT_PADDING * rotationPaddingScale(model);
 
     const distanceV = (radius / Math.sin(vFovRad / 2)) * padding;
     const distanceH = (radius / Math.sin(hFovRad / 2)) * padding;
@@ -195,23 +239,27 @@ function resizeModel(model) {
 function cacheModelMetrics(model) {
     model.sceneTop = model.sceneEl.getBoundingClientRect().top + window.scrollY;
     model.sceneHeight = Math.max(1, model.sceneEl.offsetHeight);
+    if (model.wrapEl) {
+        const prev = model.wrapEl.style.transform;
+        if (prev) model.wrapEl.style.transform = '';
+        const rect = model.wrapEl.getBoundingClientRect();
+        if (prev) model.wrapEl.style.transform = prev;
+        model.wrapNaturalCenter = rect.top + window.scrollY + rect.height / 2;
+        model.wrapSpeed = readFiniteNumber(model.wrapEl.getAttribute('data-speed'), 0.5);
+    }
 }
 
 function updateModelRotation(model, scrollY) {
-    cacheModelMetrics(model);
-
-    const wrapRect = model.wrapEl?.getBoundingClientRect();
-    const itemCenter = wrapRect
-        ? wrapRect.top + scrollY + wrapRect.height / 2
+    const halfVh = window.innerHeight / 2;
+    const itemCenter = model.wrapNaturalCenter != null
+        ? model.wrapNaturalCenter + (scrollY + halfVh - model.wrapNaturalCenter) * (model.wrapSpeed - 1)
         : model.sceneTop + model.sceneHeight / 2;
-    const relativeY = scrollY + window.innerHeight / 2 - itemCenter;
+    const relativeY = scrollY + halfVh - itemCenter;
     const angle = relativeY * SCROLL_ROTATE_RADIANS_PER_PX;
 
     model.group.rotation.x = angle * model.rotateX;
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
-
-    renderModel(model);
 }
 
 function renderModel(model) {
@@ -219,6 +267,7 @@ function renderModel(model) {
 }
 
 function disposeModel(model) {
+    model.disposed = true;
     model.el.replaceChildren();
     model.group.traverse((object) => {
         object.geometry?.dispose();
