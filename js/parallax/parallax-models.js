@@ -3,7 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const CAMERA_FOV = 35;
 const CAMERA_FIT_PADDING = 1.35;
+const MODEL_FIT_BASE_SCALE = 1.65;
 const SCROLL_ROTATE_RADIANS_PER_PX = 0.004;
+const DEFAULT_MODEL_FIT = 1;
 const DEFAULT_MODEL_ROTATE_Y = 1.5;
 
 export function setupParallaxModels({ roots, engine, selector = '[data-parallax-model]' } = {}) {
@@ -72,6 +74,7 @@ function createModelFloater(el, loader) {
         sceneTop: 0,
         sceneHeight: 1,
         loaded: false,
+        fit: readPositiveNumber(el.dataset.modelFit, DEFAULT_MODEL_FIT),
         rotateX: readFiniteNumber(el.dataset.modelRotateX, 0),
         rotateY: readFiniteNumber(el.dataset.modelRotateY, DEFAULT_MODEL_ROTATE_Y),
         rotateZ: readFiniteNumber(el.dataset.modelRotateZ, 0),
@@ -134,7 +137,7 @@ function frameLoadedModel(model) {
         child.position.sub(center);
     }
 
-    model.group.scale.setScalar(1.65 / maxDimension);
+    model.group.scale.setScalar((MODEL_FIT_BASE_SCALE * model.fit) / maxDimension);
     fitCameraToGroup(model);
 }
 
@@ -144,7 +147,8 @@ function fitCameraToGroup(model) {
     const sphere = new THREE.Box3().setFromObject(model.group).getBoundingSphere(new THREE.Sphere());
     const radius = Math.max(sphere.radius, 0.001);
     const fovRad = (model.camera.fov * Math.PI) / 180;
-    const distance = (radius / Math.sin(fovRad / 2)) * CAMERA_FIT_PADDING;
+    const padding = CAMERA_FIT_PADDING / model.fit;
+    const distance = (radius / Math.sin(fovRad / 2)) * padding;
 
     model.camera.position.set(0, 0, distance);
     model.camera.near = Math.max(0.01, distance / 100);
@@ -212,6 +216,11 @@ function disposeMaterial(material) {
 function readFiniteNumber(value, fallback) {
     const parsed = parseFloat(value);
     return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function readPositiveNumber(value, fallback) {
+    const parsed = readFiniteNumber(value, fallback);
+    return parsed > 0 ? parsed : fallback;
 }
 
 function resolveModelUrl(raw) {
