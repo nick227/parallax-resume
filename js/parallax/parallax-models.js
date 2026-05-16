@@ -1,11 +1,5 @@
 import * as THREE from 'three';
 import { loadGltfCached } from './parallax-gltf-cache.js';
-import {
-    disposeSharedLayer,
-    getSharedLayer,
-    registerSharedModel,
-    renderSharedLayer,
-} from './parallax-shared-renderer.js';
 
 const CAMERA_FOV = 35;
 const CAMERA_FIT_PADDING = 1.35;
@@ -21,50 +15,30 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     if (modelEls.length === 0) return () => {};
 
     const models = modelEls.map((el) => createModelFloater(el));
-    const touchedRoots = new Set();
-
-    for (const model of models) {
-        registerSharedModel(model.sceneEl, model);
-        touchedRoots.add(model.sceneEl);
-    }
-
-    const renderAll = () => {
-        for (const rootEl of touchedRoots) {
-            renderSharedLayer(getSharedLayer(rootEl));
-        }
-    };
-
     const unregisterScroll = engine.registerScrollCallback((scrollY) => {
         for (const model of models) {
             updateModelRotation(model, scrollY);
         }
-        renderAll();
     });
-
     const resizeObserver = new ResizeObserver(() => {
         for (const model of models) {
+            resizeModel(model);
             cacheModelMetrics(model);
         }
-        renderAll();
     });
 
     for (const model of models) {
         if (model.wrapEl) resizeObserver.observe(model.wrapEl);
-        resizeObserver.observe(model.sceneEl);
+        resizeObserver.observe(model.el);
         cacheModelMetrics(model);
         updateModelRotation(model, window.scrollY);
     }
-
-    requestAnimationFrame(renderAll);
 
     return function destroyParallaxModels() {
         unregisterScroll();
         resizeObserver.disconnect();
         for (const model of models) {
             disposeModel(model);
-        }
-        for (const rootEl of touchedRoots) {
-            disposeSharedLayer(rootEl);
         }
     };
 }
@@ -85,6 +59,7 @@ function collectModelElements(roots, selector) {
 function createModelFloater(el) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     const wrapEl = el.closest('.parallax-model-wrap');
     const sceneEl = el.closest('[data-parallax-root], [data-parallax-scene]') ?? el;
     const model = {
@@ -93,6 +68,7 @@ function createModelFloater(el) {
         sceneEl,
         scene,
         camera,
+        renderer,
         group: new THREE.Group(),
         sceneTop: 0,
         sceneHeight: 1,
@@ -108,6 +84,11 @@ function createModelFloater(el) {
     scene.add(createKeyLight());
     scene.add(model.group);
 
+    renderer.setClearColor(0x000000, 0);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    el.append(renderer.domElement);
+    resizeModel(model);
+
     const modelUrl = resolveModelUrl(hostAttr(el, 'data-parallax-model'));
     if (!modelUrl) {
         el.dataset.modelError = 'missing-url';
@@ -121,13 +102,13 @@ function createModelFloater(el) {
             frameLoadedModel(model);
             model.loaded = true;
             updateModelRotation(model, window.scrollY);
-            renderSharedLayer(getSharedLayer(sceneEl));
         })
         .catch((error) => {
             console.error(`Parallax model failed to load (${modelUrl})`, error);
             el.dataset.modelError = 'load-failed';
         });
 
+    renderModel(model);
     return model;
 }
 
@@ -170,6 +151,17 @@ function fitCameraToGroup(model) {
     model.camera.updateProjectionMatrix();
 }
 
+function resizeModel(model) {
+    const { width, height } = model.el.getBoundingClientRect();
+    const safeWidth = Math.max(1, width);
+    const safeHeight = Math.max(1, height);
+
+    model.camera.aspect = safeWidth / safeHeight;
+    model.camera.updateProjectionMatrix();
+    model.renderer.setSize(safeWidth, safeHeight, false);
+    renderModel(model);
+}
+
 function cacheModelMetrics(model) {
     model.sceneTop = model.sceneEl.getBoundingClientRect().top + window.scrollY;
     model.sceneHeight = Math.max(1, model.sceneEl.offsetHeight);
@@ -188,13 +180,20 @@ function updateModelRotation(model, scrollY) {
     model.group.rotation.x = angle * model.rotateX;
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
+    renderModel(model);
+}
+
+function renderModel({ renderer, scene, camera }) {
+    renderer.render(scene, camera);
 }
 
 function disposeModel(model) {
+    model.el.replaceChildren();
     model.group.traverse((object) => {
         object.geometry?.dispose();
         disposeMaterial(object.material);
     });
+    model.renderer.dispose();
 }
 
 function disposeMaterial(material) {
