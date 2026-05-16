@@ -7,6 +7,9 @@ const MODEL_FIT_BASE_SCALE = 1.65;
 const SCROLL_ROTATE_RADIANS_PER_PX = 0.004;
 const DEFAULT_MODEL_FIT = 1;
 const DEFAULT_MODEL_ROTATE_Y = 1.5;
+const LOG_PREFIX = '[parallax-3d]';
+const LOG_THROTTLE_MS = 300;
+const lastLogAt = new Map();
 
 export function setupParallaxModels({ roots, engine, selector = '[data-parallax-model]' } = {}) {
     if (!roots?.length || !engine) return () => {};
@@ -15,6 +18,7 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     if (modelEls.length === 0) return () => {};
 
     const models = modelEls.map((el) => createModelFloater(el));
+    console.log(LOG_PREFIX, 'setup', { count: models.length, hosts: models.map(modelId) });
     const unregisterScroll = engine.registerScrollCallback((scrollY) => {
         for (const model of models) {
             updateModelRotation(model, scrollY);
@@ -93,8 +97,11 @@ function createModelFloater(el) {
     const modelUrl = resolveModelUrl(hostAttr(el, 'data-parallax-model'));
     if (!modelUrl) {
         el.dataset.modelError = 'missing-url';
+        console.warn(LOG_PREFIX, 'missing-url', modelId(model));
         return model;
     }
+
+    console.log(LOG_PREFIX, 'init', modelId(model), { url: modelUrl });
 
     loadGltfCached(modelUrl)
         .then((root) => {
@@ -102,15 +109,19 @@ function createModelFloater(el) {
             model.group.add(root);
             frameLoadedModel(model);
             model.loaded = true;
+            console.log(LOG_PREFIX, 'loaded', modelId(model), {
+                meshes: countMeshes(model.group),
+                url: modelUrl,
+            });
             resizeModel(model);
             updateModelRotation(model, window.scrollY);
         })
         .catch((error) => {
-            console.error(`Parallax model failed to load (${modelUrl})`, error);
+            console.error(LOG_PREFIX, 'load-failed', modelId(model), modelUrl, error);
             el.dataset.modelError = 'load-failed';
         });
 
-    renderModel(model);
+    renderModel(model, 'bootstrap');
     return model;
 }
 
@@ -128,6 +139,7 @@ function frameLoadedModel(model) {
     const box = new THREE.Box3().setFromObject(model.group);
     if (box.isEmpty()) {
         model.el.dataset.modelError = 'empty-mesh';
+        console.warn(LOG_PREFIX, 'empty-mesh', modelId(model));
         return;
     }
 
@@ -166,7 +178,7 @@ function resizeModel(model) {
     model.camera.aspect = safeWidth / safeHeight;
     model.camera.updateProjectionMatrix();
     model.renderer.setSize(safeWidth, safeHeight, false);
-    renderModel(model);
+    renderModel(model, 'resize');
 }
 
 function cacheModelMetrics(model) {
@@ -187,11 +199,57 @@ function updateModelRotation(model, scrollY) {
     model.group.rotation.x = angle * model.rotateX;
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
-    renderModel(model);
+
+    logThrottled(`rotate:${modelId(model)}`, () => {
+        console.log(LOG_PREFIX, 'rotate', modelId(model), {
+            scrollY,
+            relativeY: Math.round(relativeY),
+            angle: angle.toFixed(3),
+            rotation: {
+                x: model.group.rotation.x.toFixed(3),
+                y: model.group.rotation.y.toFixed(3),
+                z: model.group.rotation.z.toFixed(3),
+            },
+            speed: model.wrapEl?.getAttribute('data-speed'),
+        });
+    });
+
+    renderModel(model, 'rotate');
 }
 
-function renderModel({ renderer, scene, camera }) {
-    renderer.render(scene, camera);
+function renderModel(model, reason = 'render') {
+    const { width, height } = model.el.getBoundingClientRect();
+
+    logThrottled(`render:${modelId(model)}`, () => {
+        console.log(LOG_PREFIX, 'render', modelId(model), {
+            reason,
+            loaded: model.loaded,
+            size: { width: Math.round(width), height: Math.round(height) },
+            meshes: countMeshes(model.group),
+        });
+    });
+
+    model.renderer.render(model.scene, model.camera);
+}
+
+function modelId(model) {
+    return model.wrapEl?.dataset.parallaxPlacement ?? 'unknown';
+}
+
+function countMeshes(object) {
+    let count = 0;
+    object.traverse((node) => {
+        if (node.isMesh) count += 1;
+    });
+    return count;
+}
+
+function logThrottled(key, fn) {
+    const now = performance.now();
+    const last = lastLogAt.get(key) ?? 0;
+    if (now - last < LOG_THROTTLE_MS) return;
+    lastLogAt.set(key, now);
+    fn();
 }
 
 function disposeModel(model) {
