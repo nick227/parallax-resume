@@ -79,11 +79,28 @@ function createModelFloater(el, loader) {
     el.append(renderer.domElement);
     resizeModel(model);
 
-    loader.load(el.dataset.parallaxModel, (gltf) => {
-        model.group.add(gltf.scene);
-        frameLoadedModel(model, gltf.scene);
-        renderModel(model);
-    });
+    const modelUrl = el.dataset.parallaxModel;
+    if (!modelUrl) {
+        el.dataset.modelError = 'missing-url';
+        return model;
+    }
+
+    loader.load(
+        modelUrl,
+        (gltf) => {
+            delete el.dataset.modelError;
+            model.group.add(gltf.scene);
+            frameLoadedModel(model, gltf.scene);
+            renderModel(model);
+        },
+        undefined,
+        (error) => {
+            console.error(`Parallax model failed to load (${modelUrl})`, error);
+            el.dataset.modelError = 'load-failed';
+        },
+    );
+
+    renderModel(model);
 
     return model;
 }

@@ -180,6 +180,8 @@ function registerRootItems(root, roots, config, engine) {
 }
 
 function registerItem(el, roots, config, engine) {
+    if (el.hasAttribute('data-parallax-model')) return;
+
     applyFloaterVars(el);
     engine.registerParallaxItem(el, {
         speed: readFiniteNumber(el.dataset.speed, 0.5),

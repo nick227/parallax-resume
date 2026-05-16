@@ -61,18 +61,21 @@
     >
         <div data-character-mount></div>
         <div
-            class="parallax-floater parallax-model-floater"
+            class="parallax-model-wrap"
             data-parallax
-            data-parallax-model="./3d/STARBUCKS_COFFEE.glb"
             data-speed="-1.33"
             data-floater-x="8vw"
-            data-floater-y="95vh"
-            data-floater-scale="1"
-            data-model-rotate-x="0.2"
-            data-model-rotate-y="2.5"
+            data-floater-y="85vh"
             data-enter="none"
             data-exit="none"
-        ></div>
+        >
+            <div
+                class="parallax-model-host"
+                data-parallax-model="./3d/STARBUCKS_COFFEE.glb"
+                data-model-rotate-x="0.2"
+                data-model-rotate-y="2.5"
+            ></div>
+        </div>
     </section>
 
     <!-- Welcome: topic menu + left/right panel slots -->
