@@ -222,8 +222,12 @@ function readPositiveNumber(value, fallback) {
 function resolveModelUrl(raw) {
     if (!raw) return '';
 
+    const assetPath = raw.startsWith('./') ? raw.slice(2) : raw.replace(/^\//, '');
+    const siteBase = import.meta.env.BASE_URL ?? '/';
+
     try {
-        return new URL(raw, document.baseURI).href;
+        const siteRoot = new URL(siteBase, window.location.origin).href;
+        return new URL(assetPath, siteRoot).href;
     } catch {
         return raw;
     }
