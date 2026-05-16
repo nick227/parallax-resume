@@ -74,4 +74,26 @@
         outline: 1px dashed rgb(248 250 252 / 0.35);
         outline-offset: 4px;
     }
+
+    /* Side-scroll band: positioned at bottom of a tall parallax root; children use floater coords inside this box. */
+    .side-scroll-effect-container {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 8;
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .side-scroll-effect {
+        position: absolute;
+        top: var(--floater-y, 50%);
+        left: var(--floater-x, 0);
+        z-index: 1;
+        pointer-events: none;
+        will-change: transform;
+    }
 }

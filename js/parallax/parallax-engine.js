@@ -49,6 +49,10 @@ export function createParallaxEngine({
             sceneEl,
             sceneTop: 0,
             sceneHeight: 0,
+            itemCenterOffset: 0,
+            useItemCenter: el.classList.contains('parallax-model-wrap')
+                || el.classList.contains('parallax-floater')
+                || el.classList.contains('side-scroll-effect'),
             active: false,
         };
         const observedEl = sceneEl ?? el;
@@ -105,6 +109,9 @@ export function createParallaxEngine({
 
             item.sceneTop = metrics.top;
             item.sceneHeight = metrics.height;
+            item.itemCenterOffset = item.useItemCenter
+                ? getItemCenterOffset(item, metrics.top)
+                : metrics.height / 2;
         }
 
         requestTick(true);
@@ -192,9 +199,10 @@ export function createParallaxEngine({
         for (const item of items) {
             if (!item.active) continue;
 
-            const speed = readItemSpeed(item.el);
-            const rect = item.el.getBoundingClientRect();
-            const itemCenter = rect.top + scrollY + rect.height / 2;
+            const speed = item.speed;
+            const itemCenter = item.useItemCenter
+                ? item.sceneTop + item.itemCenterOffset
+                : item.sceneTop + item.sceneHeight / 2;
             const relativeY = scrollY + halfVh - itemCenter;
             const offset = relativeY * (speed - 1);
 
@@ -214,6 +222,18 @@ export function createParallaxEngine({
         cacheScenePositions,
         destroyParallax,
     };
+}
+
+function getItemCenterOffset(item, sceneTop) {
+    const previousTransform = item.el.style.transform;
+    if (previousTransform) item.el.style.transform = '';
+
+    const rect = item.el.getBoundingClientRect();
+    const itemTop = rect.top + window.scrollY;
+
+    if (previousTransform) item.el.style.transform = previousTransform;
+
+    return itemTop - sceneTop + rect.height / 2;
 }
 
 function readFiniteNumber(value, fallback) {
