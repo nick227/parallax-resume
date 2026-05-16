@@ -1,6 +1,8 @@
+import { parallaxModelPlacements } from '../data/parallax-model-placements.js';
 import { createParallaxEngine } from './parallax-engine.js';
 import { createParallaxBackdropController } from './parallax-backdrop.js';
 import { buildAndInitializeSceneStates, createSceneStateUpdater } from './parallax-scene-state.js';
+import { mountParallaxModelsFromConfig } from './mount-parallax-models.js';
 import { restoreBackdropForActiveItem } from '../welcome/welcome-backdrop.js';
 
 const DEFAULTS = {
@@ -33,6 +35,10 @@ const DEFAULTS = {
  */
 export function setupParallax(options = {}) {
     const config = { ...DEFAULTS, ...options };
+    const placements = config.modelPlacements ?? parallaxModelPlacements;
+    const unmountConfiguredModels = placements.length > 0
+        ? mountParallaxModelsFromConfig(placements)
+        : () => {};
     const engine = config.engine ?? createParallaxEngine(config.engineOptions);
     const backdropController = config.backdropController ?? createParallaxBackdropController();
     const roots = Array.from(document.querySelectorAll(config.rootSelector));
@@ -101,6 +107,7 @@ export function setupParallax(options = {}) {
         unregisterBackdropScroll();
         unregisterSceneStates();
         destroyParallaxModels();
+        unmountConfiguredModels();
         engine.destroyParallax();
     };
 }
