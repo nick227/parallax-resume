@@ -42,8 +42,13 @@
     @media (max-width: 760px) {
         .site-header {
             flex-wrap: nowrap;
+            min-height: 3rem;
             gap: clamp(0.35rem, 2vw, 0.75rem);
             padding-inline: 0.75rem;
+        }
+
+        .site-header.reduced {
+            min-height: 2.5rem;
         }
 
         .site-header a[href*="medium.com"] {
@@ -51,11 +56,11 @@
         }
 
         .site-header .title {
-            font-size: clamp(0.72rem, 3.4vw, 1.15rem);
+            font-size: clamp(1rem, 4.8vw, 1.4rem);
         }
 
         .site-header.reduced .title {
-            font-size: clamp(0.62rem, 2.8vw, 0.85rem);
+            font-size: clamp(0.85rem, 4vw, 1.05rem);
         }
     }
 }
