@@ -1,45 +1,55 @@
 export default `
 <section class="panel">
-  <figure class="media">
-    <img src="https://picsum.photos/seed/systems-scale/720/280" width="720" height="280" alt="" decoding="async" loading="lazy" />
-  </figure>
+  <div class="pills" aria-label="Engineering tools and practices">
+    <span class="pill">OpenAPI</span>
+    <span class="pill">Git</span>
+    <span class="pill">CI/CD</span>
+    <span class="pill">Jest</span>
+    <span class="pill">Docker</span>
+    <span class="pill">Kubernetes</span>
+    <span class="pill">Prisma</span>
+    <span class="pill">Jenkins</span>
+  </div>
   <header>
     <h2 class="display">System design</h2>
-    <p class="lead">Protect the environment. Keep it maintainable. Make it fast.</p>
-    <p class="muted">Good systems are clear enough to change and boring enough to trust.</p>
+    <p class="lead mb-4">Protect the environment. Keep it maintainable. Make it fast.</p>
   </header>
-  <ul class="blocks">
+  <ul class="blocks grid grid-cols-3 gap-4">
     <li class="surface">
-      <h3>OpenAPI first</h3>
-      <p>OpenAPI is the single source of truth for the full stack.</p>
-      <ul>
-        <li>Routes, models, clients, docs, and tests come from one contract.</li>
-        <li>Front end and back end change together instead of drifting apart.</li>
-      </ul>
+      <h3>OpenAPI specification</h3>
+      <p>Single spec generates routes, clients, docs, tests</p>
     </li>
     <li class="surface">
-      <h3>Fresh data beats clever caching</h3>
-      <p>The secret to database speed is a single read of fresh data.</p>
-      <ul>
-        <li>Shape queries around the screen or action that needs them.</li>
-        <li>Avoid stale state, duplicate reads, and hidden request waterfalls.</li>
-      </ul>
+      <h3>Data fetching</h3>
+      <p>Shape queries to screen needs, cache intelligently</p>
     </li>
     <li class="surface">
-      <h3>Protect production first</h3>
-      <p>My first priority is protecting the environment.</p>
-      <ul>
-        <li>Clear deploy paths, rollback plans, logs, and ownership.</li>
-        <li>No feature is worth making the system harder to operate.</li>
-      </ul>
+      <h3>Front-end performance</h3>
+      <p>Lazy routes, code splitting, minimal prefetching</p>
     </li>
     <li class="surface">
-      <h3>Maintainability creates speed</h3>
-      <p>Readable contracts, small surfaces, and simple flows make teams faster.</p>
-      <ul>
-        <li>Keep naming, errors, and data shapes boring and consistent.</li>
-        <li>Optimize for the next person who has to change it.</li>
-      </ul>
+      <h3>Deployment safety</h3>
+      <p>Clear rollback plans, load test failure modes</p>
+    </li>
+    <li class="surface">
+      <h3>Code maintainability</h3>
+      <p>Consistent naming, simple flows, minimal abstraction</p>
+    </li>
+    <li class="surface">
+      <h3>Testing strategy</h3>
+      <p>Unit, integration, and E2E tests at critical paths</p>
+    </li>
+    <li class="surface">
+      <h3>Monitoring and observability</h3>
+      <p>Logs, metrics, and tracing for production visibility</p>
+    </li>
+    <li class="surface">
+      <h3>Security practices</h3>
+      <p>Auth, input validation, and dependency management</p>
+    </li>
+    <li class="surface">
+      <h3>Error handling</h3>
+      <p>Graceful degradation, retries, and circuit breakers</p>
     </li>
   </ul>
 </section>`;

@@ -8,7 +8,7 @@ export const characterTiming = {
 };
 
 export const characterAvatarSprite = {
-    enabled: true,
+    enabled: false,
     src: '/images/avatar_master_sheet.png',
     version: '2026-05-15-1153',
     frameSize: 192,
@@ -94,7 +94,7 @@ export const characterConfig = {
                 { label: 'Does he trust AI?', next: 'quality' },
                 { label: 'How he works', next: 'workflow' },
                 { label: 'How fast?', next: 'speed' },
-                { label: 'What builds?', next: 'builds' }
+                { label: 'What he builds', next: 'builds' }
             ]
         },
 
@@ -119,9 +119,9 @@ export const characterConfig = {
             options: [
                 { label: 'Why so fast?', next: 'workflow' },
                 { label: 'Austin?', next: 'austin' },
-                { label: 'What builds?', next: 'builds' },
+                { label: 'What he builds', next: 'builds' },
                 { label: 'Contact Nick', next: 'contact' },
-                { label: 'Time?', next: 'time' }
+                { label: 'Time', next: 'time' }
             ]
         },
 
@@ -148,7 +148,7 @@ export const characterConfig = {
                 { label: 'Interfaces', next: 'interfaces' },
                 { label: 'Operations', next: 'operations' },
                 { label: 'AI stuff', next: 'aiWork' },
-                { label: 'Why anything?', next: 'whyAnything' }
+                { label: 'People', next: 'whyAnything' }
             ]
         },
 
@@ -187,7 +187,7 @@ export const characterConfig = {
             options: [
                 { label: 'User side', next: 'ux' },
                 { label: 'Developer side', next: 'dx' },
-                { label: 'What builds?', next: 'builds' },
+                { label: 'What he builds', next: 'builds' },
                 { label: 'What jobs?', next: 'hireFit' }
             ]
         },
@@ -239,16 +239,16 @@ export const characterConfig = {
             ],
             options: [
                 { label: 'Operations', next: 'operations' },
-                { label: 'nStein', next: 'glitch' },
+                { label: 'Ideas?', next: 'glitch' },
                 { label: 'Workflow', next: 'workflow' },
-                { label: 'Nexstar', next: 'hireFit' }
+                { label: 'Objectives', next: 'hireFit' }
             ]
         },
 
         operations: {
             action: 'glitch',
             messages: [
-                'Basically we are going to build for scale at a micro-level first. I don\'t write boilerplate. I would rather setup generators.'
+                'The OpenAPI spec is your project\'s single source of truth.'
             ],
             options: [
                 { label: 'Systems', next: 'systems' },
@@ -364,7 +364,7 @@ export const characterConfig = {
         whyAnything: {
             action: 'exclaim',
             messages: [
-                'This site might be a bit overkill.'
+                'Every business is about the people. That is how great and amazing things happen.'
             ],
             options: [
                 { label: 'Interfaces', next: 'interfaces' },

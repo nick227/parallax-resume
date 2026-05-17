@@ -225,11 +225,11 @@ export function createParallaxEngine({
             const offset = relativeY * (speed - 1);
 
             if (item.axis === 'x') {
-                item.el.style.transform = `translateX(${offset}px)`;
+                item.el.style.transform = buildParallaxTransform(item, `translateX(${offset}px)`);
             } else if (item.axis === 'xy') {
-                item.el.style.transform = `translate(${offset * xyMultiplier}px, ${offset}px)`;
+                item.el.style.transform = buildParallaxTransform(item, `translate(${offset * xyMultiplier}px, ${offset}px)`);
             } else {
-                item.el.style.transform = `translateY(${offset}px)`;
+                item.el.style.transform = buildParallaxTransform(item, `translateY(${offset}px)`);
             }
         }
     }
@@ -240,6 +240,19 @@ export function createParallaxEngine({
         cacheScenePositions,
         destroyParallax,
     };
+}
+
+function buildParallaxTransform(item, scrollTransform) {
+    if (!item.el.classList.contains('parallax-model-wrap')) return scrollTransform;
+
+    return [
+        'translate3d(var(--floater-x, 0), var(--floater-y, 0), var(--floater-z, 0))',
+        scrollTransform,
+        'rotateX(var(--floater-rotate-x, 0deg))',
+        'rotateY(var(--floater-rotate-y, 0deg))',
+        'rotateZ(var(--floater-rotate-z, 0deg))',
+        'scale(var(--floater-scale, 1))',
+    ].join(' ');
 }
 
 function getItemCenterOffset(item, sceneTop) {

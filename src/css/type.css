@@ -33,10 +33,6 @@
         opacity: 0.82;
     }
 
-    .panel header {
-        margin: 0 0 clamp(1.35rem, 2.8vw, 2.1rem);
-    }
-
     .panel header .display {
         font-size: clamp(2.1rem, 5.8vw, 3.75rem);
         line-height: 1.02;

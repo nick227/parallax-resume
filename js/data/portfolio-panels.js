@@ -15,7 +15,7 @@ export const portfolioPanels = {
     },
 
     system: {
-        menuLabel: 'System Design',
+        menuLabel: 'Engineering',
         menuFontColor: '#000000',
         backdropStyle: '#e8f0f8',
         leftAnimation: { name: 'slideUpFade', duration: 700 },
@@ -25,7 +25,7 @@ export const portfolioPanels = {
     },
 
     ai: {
-        menuLabel: 'AI Automation',
+        menuLabel: 'AI Systems',
         menuFontColor: '#000000',
         backdropStyle: '#f0ecfc',
         leftAnimation: { name: 'floatIn', duration: 800 },
@@ -90,8 +90,8 @@ export const portfolioPanels = {
 
     leadership: {
         menuLabel: 'Leadership',
-        menuFontColor: '#ffffff',
-        backdropStyle: '#0b1524',
+        menuFontColor: '#000000',
+        backdropStyle: '#f3e8d8',
         leftAnimation: { name: 'orbitIn', duration: 950 },
         rightAnimation: R,
         leftPanel: `<div class="index"><span>Team leadership</span><strong>03</strong></div>`,
@@ -147,13 +147,8 @@ export const portfolioPanels = {
 export const portfolioPanelKeys = [
     'about',
     'system',
-    'ai',
-    'leadership',
-    'forms',
-    'tech',
-    'personal',
     'employment',
-    'engineering',
-    'creativity',
-    'art'
+    'leadership',
+    'personal',
+    'ai'
 ];

@@ -19,7 +19,8 @@
     --welcome-shift-easing: cubic-bezier(0.22, 1, 0.36, 1);
     --welcome-interaction-duration: 220ms;
     --welcome-left-w: 14vw;
-    --welcome-right-w: 50vw;
+    --welcome-right-w: 56vw;
+    --max-panel-width: 1010px;
 
     /* Panel spacing */
     --space-panel-y: clamp(1.75rem, 4.5vw, 3.25rem);

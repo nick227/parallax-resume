@@ -55,21 +55,11 @@
     <!-- Character navigator: menu + detail panels -->
     <section
         id="character-main"
-        class="layout-character layout"
+        class="layout-character"
         aria-label="Character navigator"
         data-parallax-root
     >
         <div data-character-mount></div>
-        <div class="side-scroll-effect-container">    
-            <div class="side-scroll-effect" 
-            data-parallax
-            data-axis="x"
-            data-parallax-span="viewport"
-            data-floater-x="100vw"
-            data-floater-y="50%"
-            data-enter="none"
-            data-exit="none"><div style="background:red;padding:22px;">test123</div></div>
-        </div>
     </section>
 
     <!-- Welcome: topic menu + left/right panel slots -->
@@ -80,6 +70,18 @@
         </div>
         <div class="side right idle"></div>
     </section>
+
+    <!-- Logo misc -->
+    <div class="logo-bar">
+        <h3>Great companies</h3>
+        <ul>
+            <li><h4>CISCO</h4></li>
+            <li><h4>DH</h4></li>
+            <li><h4>NEXSTAR</h4></li>
+            <li><h4>IMPREMEDIA</h4></li>
+            <li><h4>AT&amp;T</h4></li>
+        </ul>
+    </div>
 
     <!-- Parallax highlights strip -->
     <section
@@ -93,14 +95,13 @@
         data-exit="fade-down"
         data-backdrop-color="#0b0f1a"
         data-backdrop-transition="600"
-        data-parallax data-speed="0.55"
     >
-        <div class="parallax-up">
-            <h2>NICHOLAS JAY RIOS</h2>
-            <h2>ENGINEERING</h2>
-            <h2>(737)207-2022 @ATXNICK</h2>
-            <h2>NICHOLAS.JAY.RIOS@GMAIL.COM</h2>
-            <p>Twenty years delivering infrastructure for media, enterprise, and AI product systems.</p>
+        <div class="parallax-up mt-4">
+            <h2 data-parallax data-speed="0.55">NICHOLAS JAY RIOS</h2>
+            <h2 data-parallax data-speed="0.55">ENGINEERING</h2>
+            <h2 data-parallax data-speed="0.55">(737)207-2022 @ATXNICK</h2>
+            <h2 data-parallax data-speed="0.55">NICHOLAS.JAY.RIOS@GMAIL.COM</h2>
+            <p class="mt-4" data-parallax data-speed="0.78">Twenty years delivering infrastructure for media, enterprise, and AI product systems.</p>
         </div>
     </section>
 

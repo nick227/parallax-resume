@@ -34,8 +34,22 @@
         z-index: 1;
         isolation: isolate;
         height: auto;
-        min-height: 100vh;
+        min-height: 50vh;
         overflow: hidden;
+        background-color: var(--welcome-backdrop-color, transparent);
+    }
+
+    .layout-welcome::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image: var(--welcome-backdrop-image, none);
+        background-size: var(--welcome-backdrop-size, cover);
+        background-position: var(--welcome-backdrop-position, center);
+        background-repeat: no-repeat;
+        opacity: var(--welcome-backdrop-image-opacity, 0);
     }
 
     .welcome-row {
@@ -48,7 +62,6 @@
         position: sticky;
         align-self: flex-start;
         flex-shrink: 0;
-        height: 100vh;
         box-sizing: border-box;
         padding: clamp(0.5rem, 1.5vw, 1.25rem);
         overflow-y: auto;
@@ -200,27 +213,16 @@
     }
 
     @media (max-width: 760px) {
+        #welcome-main .grid-cols-3 {
+            grid-template-columns: 1fr !important;
+        }
         #welcome-main.layout-welcome {
             --space-panel-y: clamp(1.1rem, 5vw, 1.65rem);
             --space-panel-x: clamp(1rem, 4.5vw, 1.35rem);
 
             min-height: 100svh;
-            background-color: var(--welcome-backdrop-color, transparent);
             overflow: visible;
             padding: clamp(0.85rem, 4vw, 1.25rem);
-        }
-
-        #welcome-main.layout-welcome::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            pointer-events: none;
-            background-image: var(--welcome-backdrop-image, none);
-            background-size: var(--welcome-backdrop-size, cover);
-            background-position: var(--welcome-backdrop-position, center);
-            background-repeat: no-repeat;
-            opacity: var(--welcome-backdrop-image-opacity, 0);
         }
 
         #welcome-main.welcome-row {

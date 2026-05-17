@@ -1,12 +1,24 @@
 @layer base {
     html,
     body {
-        overflow-x: visible;
+        max-width: 100%;
+        overflow-x: clip;
     }
 
     h1,
     h2,
     h3 {
         @apply m-0 p-0;
+    }
+
+    a {
+        color: var(--color-accent);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.18em;
+    }
+
+    a:hover {
+        color: var(--color-accent-hover);
     }
 }

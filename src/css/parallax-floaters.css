@@ -7,6 +7,8 @@
         --floater-rotate-y: 0deg;
         --floater-rotate-z: 0deg;
         --floater-scale: 1;
+        --floater-top: 33vh;
+        --floater-left: 0;
         position: absolute;
         top: var(--floater-y);
         left: var(--floater-x);
@@ -49,8 +51,8 @@
     /* Base placement lives on the wrap; host is layout + canvas only. */
     .parallax-model-wrap {
         position: absolute;
-        top: var(--floater-top, 50%);
-        left: var(--floater-left, 20%);
+        top: var(--floater-top, 33vh);
+        left: var(--floater-left, 0%);
         z-index: 12;
         pointer-events: none;
         overflow: visible;
@@ -93,7 +95,6 @@
         height: 100vh;
         overflow: hidden;
         pointer-events: none;
-        background-color: red;
     }
 
     .side-scroll-effect {

@@ -6,7 +6,6 @@ import employment from './employment.js';
 import databases from './databases.js';
 import project from './project.js';
 import leadership from './leadership.js';
-import engineering from './engineering.js';
 import creativity from './creativity.js';
 import tech from './tech.js';
 import art from './art.js';
@@ -22,7 +21,6 @@ export const rightPanelHtml = {
     databases,
     project,
     leadership,
-    engineering,
     creativity,
     tech,
     art,

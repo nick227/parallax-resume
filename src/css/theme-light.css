@@ -17,10 +17,6 @@
     border-color: rgb(0 0 0 / 0.1);
 }
 
-:root[data-welcome-tone="light"] .panel .media {
-    box-shadow: 0 16px 36px rgb(0 0 0 / 0.12);
-}
-
 :root[data-welcome-tone="light"] .panel .media figcaption {
     color: rgb(51 65 85 / 0.95);
     background: rgb(248 250 252 / 0.96);
@@ -73,10 +69,6 @@
 :root[data-welcome-tone="light"] .panel > section p.muted,
 :root[data-welcome-tone="light"] .panel > header + p.lead {
     color: rgb(71 85 105 / 0.85);
-}
-
-:root[data-welcome-tone="light"] .panel .media iframe {
-    background: rgb(0 0 0 / 0.05);
 }
 
 :root[data-welcome-tone="light"] .panel .grid.media .media {

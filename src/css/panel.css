@@ -2,7 +2,7 @@
     .panel {
         box-sizing: border-box;
         width: 100%;
-        max-width: 100%;
+        max-width: var(--max-panel-width);
         display: flex;
         flex-direction: column;
         gap: 0;
@@ -11,6 +11,10 @@
         font-weight: 450;
         letter-spacing: 0.01em;
         color: var(--color-surface);
+    }
+
+    .panel .media {
+        max-width: var(--max-panel-width);
     }
 
     .panel .media img {
@@ -402,7 +406,7 @@
     }
 
     .panel .timeline {
-        list-style: none;
+        list-style: disc;
         margin: clamp(0.15rem, 0.6vw, 0.35rem) 0 0;
         padding: 0 0 0 0.15rem;
         display: flex;
@@ -496,6 +500,86 @@
         margin: 0.4rem 0 0;
         max-width: 52ch;
         font-size: clamp(0.82rem, 1.35vw, 0.94rem);
+    }
+
+    .panel .grid.employment,
+    .panel .grid.leadership {
+        margin-top: clamp(0.35rem, 1vw, 0.75rem);
+        padding: 0;
+        list-style: none;
+        gap: clamp(0.85rem, 2vw, 1.15rem);
+        grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 560px) {
+        .panel .grid.employment {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    .panel .grid.employment > li.surface,
+    .panel .grid.leadership > li.surface {
+        margin: 0;
+        min-width: 0;
+        height: 100%;
+    }
+
+    .panel .grid.employment > li.surface.wide,
+    .panel .grid.leadership > li.surface.wide {
+        grid-column: 1 / -1;
+    }
+
+    .panel .grid.employment .row,
+    .panel .grid.leadership .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.35rem 0.75rem;
+    }
+
+    .panel .grid.employment .role,
+    .panel .grid.leadership .role {
+        margin: 0;
+        font-size: clamp(0.88rem, 1.4vw, 0.98rem);
+        font-weight: 650;
+        line-height: 1.4;
+        opacity: 0.92;
+    }
+
+    .panel .grid.employment ul,
+    .panel .grid.leadership ul {
+        margin: 0.15rem 0 0;
+        padding: 0 0 0 1.15rem;
+        list-style: disc;
+        font-size: clamp(0.86rem, 1.35vw, 0.96rem);
+        line-height: 1.5;
+        font-weight: 500;
+        opacity: 0.94;
+    }
+
+    .panel .grid.employment ul li,
+    .panel .grid.leadership ul li {
+        margin: 0 0 0.4rem;
+    }
+
+    .panel .grid.employment ul li:last-child,
+    .panel .grid.leadership ul li:last-child {
+        margin-bottom: 0;
+    }
+
+    .panel .grid.leadership h3.display {
+        margin: 0 0 0.35rem;
+        font-size: clamp(1rem, 1.8vw, 1.15rem);
+    }
+
+    @media (max-width: 760px) {
+        .panel .grid.employment .row,
+        .panel .grid.leadership .row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.2rem;
+        }
     }
 
     .panel > section + section {

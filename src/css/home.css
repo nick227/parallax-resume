@@ -197,7 +197,8 @@
 
     .layout-character,
     .layout-character.layout {
-        height: 140vh;
+        min-height: 120vh;
+        padding-top: 15vh;
         position: relative;
         isolation: isolate;
         background:

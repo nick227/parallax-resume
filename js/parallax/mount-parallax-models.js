@@ -9,10 +9,7 @@ export function mountParallaxModelsFromConfig(placements) {
 
     for (const placement of placements) {
         const target = document.querySelector(placement.target);
-        if (!target) {
-            console.warn(`[parallax-models] Target not found: ${placement.target}`);
-            continue;
-        }
+        if (!target) continue;
 
         for (const model of placement.models) {
             mounted.push(mountModel(target, model));
@@ -35,6 +32,8 @@ function mountModel(target, model) {
     wrap.dataset.exit = 'none';
 
     setDataAttr(wrap, 'data-speed', model.speed);
+    setDataAttr(wrap, 'data-floater-left', model.floaterLeft);
+    setDataAttr(wrap, 'data-floater-top', model.floaterTop);
     setDataAttr(wrap, 'data-floater-x', model.floaterX);
     setDataAttr(wrap, 'data-floater-y', model.floaterY);
 

@@ -3,6 +3,8 @@ import { loadGltfCached } from './parallax-gltf-cache.js';
 
 const CAMERA_FOV = 35;
 const CAMERA_FIT_PADDING = 2.05;
+/** Extra vertical frustum room — tall cups were clipping at the lid after scroll tilt. */
+const CAMERA_FIT_VERTICAL_BOOST = 1.22;
 const MODEL_FIT_BASE_SCALE = 1.65;
 const SCROLL_ROTATE_RADIANS_PER_PX = 0.004;
 const DEFAULT_MODEL_FIT = 1;
@@ -17,11 +19,14 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     const models = modelEls.map((el) => createModelFloater(el));
     const modelByEl = new Map(models.map((m) => [m.el, m]));
     let renderRafId = null;
+    let isDestroyed = false;
 
     function scheduleRender() {
+        if (isDestroyed) return;
         if (renderRafId != null) return;
         renderRafId = requestAnimationFrame(() => {
             renderRafId = null;
+            if (isDestroyed) return;
             for (const model of models) {
                 if (!model.disposed && model.active) renderModel(model);
             }
@@ -35,15 +40,20 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
         scheduleRender();
     });
     const resizeObserver = new ResizeObserver(() => {
+        if (isDestroyed) return;
+
         for (const model of models) {
+            if (model.disposed) continue;
             resizeModel(model);
             cacheModelMetrics(model);
         }
     });
     const visibilityObserver = new IntersectionObserver((entries) => {
+        if (isDestroyed) return;
+
         for (const entry of entries) {
             const model = modelByEl.get(entry.target);
-            if (!model) continue;
+            if (!model || model.disposed) continue;
             model.active = entry.isIntersecting;
             if (model.active) scheduleRender();
         }
@@ -59,6 +69,7 @@ export function setupParallaxModels({ roots, engine, selector = '[data-parallax-
     scheduleRender();
 
     return function destroyParallaxModels() {
+        isDestroyed = true;
         if (renderRafId != null) {
             cancelAnimationFrame(renderRafId);
             renderRafId = null;
@@ -188,14 +199,15 @@ function fitCameraToGroup(model, { recenter = false } = {}) {
     if (box.isEmpty()) return;
 
     if (recenter) {
-        const centerSphere = box.getBoundingSphere(new THREE.Sphere());
-        if (centerSphere.center.lengthSq() > 1e-8) {
-            model.group.position.sub(centerSphere.center);
+        const center = box.getCenter(new THREE.Vector3());
+        if (center.lengthSq() > 1e-8) {
+            model.group.position.sub(center);
             model.group.updateMatrixWorld(true);
             box.setFromObject(model.group);
         }
     }
 
+    const center = box.getCenter(new THREE.Vector3());
     const sphere = box.getBoundingSphere(new THREE.Sphere());
     const radius = Math.max(sphere.radius, 0.001);
     model.boundsRadius = radius;
@@ -203,14 +215,13 @@ function fitCameraToGroup(model, { recenter = false } = {}) {
     const aspect = Math.max(model.camera.aspect, 0.01);
     const vFovRad = (model.camera.fov * Math.PI) / 180;
     const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * aspect);
-    const padding = CAMERA_FIT_PADDING;
 
-    const distanceV = (radius / Math.sin(vFovRad / 2)) * padding;
-    const distanceH = (radius / Math.sin(hFovRad / 2)) * padding;
+    const distanceV = (radius / Math.sin(vFovRad / 2)) * CAMERA_FIT_PADDING * CAMERA_FIT_VERTICAL_BOOST;
+    const distanceH = (radius / Math.sin(hFovRad / 2)) * CAMERA_FIT_PADDING;
     const distance = Math.max(distanceV, distanceH);
 
-    model.camera.position.set(0, 0, distance);
-    model.camera.lookAt(0, 0, 0);
+    model.camera.position.set(center.x, center.y, center.z + distance);
+    model.camera.lookAt(center);
     model.camera.near = Math.max(0.01, distance / 100);
     model.camera.far = distance * 20;
     model.camera.updateProjectionMatrix();
@@ -256,7 +267,7 @@ function updateModelRotation(model, scrollY) {
     model.group.rotation.y = angle * model.rotateY;
     model.group.rotation.z = angle * model.rotateZ;
 
-    if (model.loaded) {
+    if (model.loaded && model.boundsRadius > 0) {
         fitCameraToGroup(model, { recenter: false });
     }
 }

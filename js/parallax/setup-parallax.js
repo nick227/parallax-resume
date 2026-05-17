@@ -36,17 +36,17 @@ const DEFAULTS = {
 export function setupParallax(options = {}) {
     const config = { ...DEFAULTS, ...options };
     const placements = config.modelPlacements ?? parallaxModelPlacements;
-    const unmountConfiguredModels = placements.length > 0
-        ? mountParallaxModelsFromConfig(placements)
-        : () => {};
-    const engine = config.engine ?? createParallaxEngine(config.engineOptions);
-    const backdropController = config.backdropController ?? createParallaxBackdropController();
     const roots = Array.from(document.querySelectorAll(config.rootSelector));
     const backdropEl = document.querySelector(config.backdropSelector);
     const welcomeEl = document.querySelector(config.welcomeSelector);
 
     if (roots.length === 0) return;
 
+    const unmountConfiguredModels = placements.length > 0
+        ? mountParallaxModelsFromConfig(placements)
+        : () => {};
+    const engine = config.engine ?? createParallaxEngine(config.engineOptions);
+    const backdropController = config.backdropController ?? createParallaxBackdropController();
     const sceneEls = collectScenes(roots, config.sceneSelector);
     const backdropWaypoints = collectBackdropWaypoints(roots, config.backdropWaypointSelector);
     const hasBackdrop = Boolean(backdropEl && backdropWaypoints.length > 0);
@@ -80,6 +80,8 @@ export function setupParallax(options = {}) {
     }
 
     requestAnimationFrame(() => {
+        if (isDestroyed) return;
+
         if (hasBackdrop) backdropController.cacheWaypointPositions();
         for (const root of roots) {
             registerRootItems(root, roots, config, engine);
@@ -90,6 +92,8 @@ export function setupParallax(options = {}) {
     updateSceneStates(window.scrollY);
 
     const resizeObserver = new ResizeObserver(() => {
+        if (isDestroyed) return;
+
         engine.cacheScenePositions();
         if (hasBackdrop) backdropController.cacheWaypointPositions();
         updateSceneStates(window.scrollY);
@@ -203,6 +207,8 @@ function findSceneEl(el, roots, sceneSelector) {
 }
 
 function applyFloaterVars(el) {
+    setOptionalStyleVarFromAttr(el, 'data-floater-left', '--floater-left');
+    setOptionalStyleVarFromAttr(el, 'data-floater-top', '--floater-top');
     setOptionalStyleVarFromAttr(el, 'data-floater-x', '--floater-x');
     setOptionalStyleVarFromAttr(el, 'data-floater-y', '--floater-y');
     setOptionalStyleVar(el, 'floaterZ', '--floater-z');
