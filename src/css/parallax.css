@@ -7,11 +7,13 @@
     .layout-parallax[data-parallax-scene] {
         position: relative;
         min-height: 100vh;
+        min-height: 100svh;
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        background-color: transparent;
+        background-color: #0b0f1a;
     }
 
     .parallax-up {
@@ -138,5 +140,77 @@
 
     [data-parallax] {
         will-change: transform;
+    }
+
+    /* Mobile-specific adjustments */
+    @media (max-width: 760px) {
+        .layout-parallax[data-parallax-scene] {
+            min-height: 100vh;
+            min-height: 100svh;
+            padding: clamp(3.5rem, 11svh, 5rem) 1rem;
+        }
+
+        .parallax-up {
+            width: 100%;
+            justify-content: center;
+            gap: clamp(1rem, 4svh, 1.5rem);
+            min-height: calc(100svh - clamp(7rem, 22svh, 10rem));
+        }
+
+        .parallax-up h2 {
+            max-width: 100%;
+            font-size: clamp(2rem, 8vw, 3.35rem);
+            letter-spacing: -0.02em;
+            overflow-wrap: anywhere;
+        }
+
+        .parallax-up h2:nth-of-type(3),
+        .parallax-up h2:nth-of-type(4) {
+            font-size: clamp(1.15rem, 5vw, 1.85rem);
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+        }
+
+        .parallax-up p {
+            font-size: clamp(0.95rem, 3vw, 1.15rem);
+            max-width: 100%;
+        }
+
+        .parallax-up [data-parallax] {
+            /* Disable scroll-based parallax transforms on mobile, but keep entry/exit animations */
+        }
+
+        /* Disable complex transforms on mobile for performance */
+        [data-parallax-animation] {
+            will-change: opacity;
+        }
+
+        [data-parallax] {
+            will-change: transform;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .layout-parallax[data-parallax-scene] {
+            min-height: auto;
+        }
+
+        .parallax-up h2,
+        .parallax-up p {
+            opacity: 1;
+            translate: 0 0;
+            transition: none;
+        }
+
+        [data-parallax-animation] {
+            opacity: 1;
+            translate: 0 0;
+            scale: 1;
+            transition: none;
+        }
+
+        [data-parallax] {
+            will-change: auto;
+        }
     }
 }

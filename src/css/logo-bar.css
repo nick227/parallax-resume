@@ -1,0 +1,68 @@
+.logo-bar {
+    width: 100%;
+    height: 270px;
+    z-index: 44;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.logo-bar ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+}
+
+.logo-bar ul li {
+    padding: 0 16px;
+}
+
+.logo-bar h3 {
+    width: 100%;
+    text-align: center;
+    font-family: "Roboto Condensed";
+    color: darkgray;
+    font-weight: 900;
+}
+
+.logo-bar h4 {
+    margin: 11px auto;
+    font-size: 33px;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    color: lightgray;
+}
+
+@media (max-width: 760px) {
+    .logo-bar {
+        height: auto;
+        padding-block: 1rem 0.85rem;
+        padding-inline: max(0.75rem, env(safe-area-inset-left));
+        gap: 0.35rem;
+    }
+
+    .logo-bar ul {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.15rem 0.35rem;
+        padding-inline: 0.75rem;
+    }
+
+    .logo-bar ul li {
+        padding: 0 0.4rem;
+    }
+
+    .logo-bar h3 {
+        font-size: 0.8rem;
+        letter-spacing: 0.04em;
+    }
+
+    .logo-bar h4 {
+        margin: 0;
+        font-size: clamp(0.9rem, 3.8vw, 1.25rem);
+        line-height: 1.2;
+    }
+}
+

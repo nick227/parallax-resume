@@ -46,14 +46,20 @@
             rotateY(var(--floater-rotate-y));
     }
 
-    /* Parallax engine owns transform on the wrap; host is layout + canvas only. */
+    /* Base placement lives on the wrap; host is layout + canvas only. */
     .parallax-model-wrap {
         position: absolute;
-        top: var(--floater-y, 85vh);
-        left: var(--floater-x, 8vw);
+        top: var(--floater-top, 50%);
+        left: var(--floater-left, 20%);
         z-index: 12;
         pointer-events: none;
         overflow: visible;
+        transform:
+            translate3d(var(--floater-x, 0), var(--floater-y, 0), var(--floater-z, 0))
+            rotateX(var(--floater-rotate-x, 0deg))
+            rotateY(var(--floater-rotate-y, 0deg))
+            rotateZ(var(--floater-rotate-z, 0deg))
+            scale(var(--floater-scale, 1));
         will-change: transform;
     }
 
@@ -61,7 +67,8 @@
         display: block;
         overflow: visible;
         width: clamp(8rem, 20vw, 18rem);
-        aspect-ratio: 1;
+        /* Slightly taller than wide so cup lids stay inside the canvas. */
+        aspect-ratio: 1 / 1.18;
     }
 
     .parallax-model-host canvas {
@@ -77,9 +84,8 @@
 
     /* Side-scroll band: sits in the last 100vh of a tall root; sticky keeps it fixed in the viewport while scrolling (X-only motion on children). */
     .side-scroll-effect-container {
-        position: sticky;
+        position: relative;
         bottom: 0;
-        margin-top: calc(100% - 100vh);
         right: 0;
         left: 0;
         z-index: 8;
@@ -87,14 +93,27 @@
         height: 100vh;
         overflow: hidden;
         pointer-events: none;
+        background-color: red;
     }
 
     .side-scroll-effect {
         position: absolute;
-        top: var(--floater-y, 50%);
-        left: var(--floater-x, 0);
-        z-index: 1;
+        z-index: 10;
+        left: 100%;
+        top:10%;
         pointer-events: none;
         will-change: transform;
+        padding: 33px;
+        background: blue;
+    }
+
+    @media (max-width: 760px) {
+        .parallax-model-wrap {
+            display: none;
+        }
+
+        .parallax-floater {
+            font-size: clamp(0.75rem, 3vw, 1rem);
+        }
     }
 }

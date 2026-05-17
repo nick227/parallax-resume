@@ -3,3 +3,10 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 100vh;
 }
+
+@media (max-width: 760px) {
+    .layout-welcome,
+    .layout-parallax {
+        contain-intrinsic-size: auto 100svh;
+    }
+}

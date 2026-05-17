@@ -2,6 +2,7 @@
     .site-header {
         height: 6vh;
         min-height: 3vh;
+        align-items: center;
         overflow: hidden;
         transition:
             height 120ms ease-out,
@@ -42,12 +43,17 @@
     @media (max-width: 760px) {
         .site-header {
             flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            height: auto;
             min-height: 3rem;
-            gap: clamp(0.35rem, 2vw, 0.75rem);
-            padding-inline: 0.75rem;
+            gap: clamp(0.35rem, 2vw, 0.65rem);
+            padding-inline: max(0.75rem, env(safe-area-inset-left));
+            padding-right: max(0.75rem, env(safe-area-inset-right));
         }
 
         .site-header.reduced {
+            height: auto;
             min-height: 2.5rem;
         }
 
@@ -56,11 +62,19 @@
         }
 
         .site-header .title {
-            font-size: clamp(1rem, 4.8vw, 1.4rem);
+            font-size: clamp(1rem, 4.5vw, 1.3rem);
+        }
+
+        .site-header a[href^="tel:"] {
+            font-size: clamp(0.88rem, 3.8vw, 1.1rem);
         }
 
         .site-header.reduced .title {
-            font-size: clamp(0.85rem, 4vw, 1.05rem);
+            font-size: clamp(0.88rem, 3.8vw, 1.05rem);
+        }
+
+        .site-header.reduced a[href^="tel:"] {
+            font-size: clamp(0.82rem, 3.4vw, 0.95rem);
         }
     }
 }

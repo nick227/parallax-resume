@@ -9,7 +9,8 @@
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        transition: background-color 0.38s ease;
+        background-color: transparent;
+        transition: background-color 0.6s ease;
     }
 
     .layout-backdrop::after {
@@ -144,8 +145,8 @@
 
     .welcome-autoplay {
         position: fixed;
-        right: 10px;
-        bottom: 10px;
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
         z-index: 90;
         width: 30px;
         height: 30px;
@@ -196,5 +197,131 @@
         border-radius: 0;
         background: currentColor;
         clip-path: polygon(0 0, 0 100%, 100% 50%);
+    }
+
+    @media (max-width: 760px) {
+        #welcome-main.layout-welcome {
+            --space-panel-y: clamp(1.1rem, 5vw, 1.65rem);
+            --space-panel-x: clamp(1rem, 4.5vw, 1.35rem);
+
+            min-height: 100svh;
+            background-color: var(--welcome-backdrop-color, transparent);
+            overflow: visible;
+            padding: clamp(0.85rem, 4vw, 1.25rem);
+        }
+
+        #welcome-main.layout-welcome::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: var(--welcome-backdrop-image, none);
+            background-size: var(--welcome-backdrop-size, cover);
+            background-position: var(--welcome-backdrop-position, center);
+            background-repeat: no-repeat;
+            opacity: var(--welcome-backdrop-image-opacity, 0);
+        }
+
+        #welcome-main.welcome-row {
+            display: grid;
+            grid-template-areas:
+                "menu"
+                "left"
+                "right";
+            grid-template-columns: minmax(0, 1fr);
+            align-content: start;
+            gap: clamp(0.75rem, 3.5vw, 1.2rem);
+            width: 100%;
+        }
+
+        #welcome-main .menu {
+            grid-area: menu;
+            min-height: auto;
+            padding: clamp(3.25rem, 10svh, 5.25rem) 0 clamp(0.6rem, 3vw, 1rem);
+        }
+
+        #welcome-main .welcome {
+            width: 100%;
+            margin-top: 0;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.2rem, 1.6vw, 0.55rem);
+        }
+
+        #welcome-main .welcome li {
+            max-width: 100%;
+            min-height: clamp(2.85rem, 14vw, 4.9rem);
+            padding: 0.14em 0 0.16em;
+            font-size: clamp(2.15rem, 12vw, 4.15rem);
+            line-height: 0.92;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            text-wrap: balance;
+            display: flex;
+            align-items: center;
+        }
+
+        #welcome-main .welcome li:is(:hover, .active) {
+            padding-left: clamp(1rem, 5vw, 1.45rem);
+        }
+
+        #welcome-main .welcome li::before {
+            left: 0;
+            top: 50%;
+            margin-left: 0;
+            font-size: 0.44em;
+            line-height: 1;
+            transform: translate(-0.9rem, -50%);
+        }
+
+        #welcome-main .welcome li:hover {
+            transform: none;
+        }
+
+        #welcome-main .side {
+            position: relative;
+            top: auto;
+            align-self: stretch;
+            width: 100%;
+            height: auto;
+            max-height: none;
+            padding: 0;
+            overflow: visible;
+        }
+
+        #welcome-main .side.left {
+            grid-area: left;
+            z-index: 3;
+            width: 100%;
+        }
+
+        #welcome-main .side.right {
+            grid-area: right;
+            width: 100%;
+        }
+
+        #welcome-main .side.idle {
+            display: none;
+        }
+
+        #welcome-main .index {
+            flex-direction: row;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.85rem 0;
+            border-top: 1px solid currentColor;
+            border-bottom: 1px solid currentColor;
+        }
+
+        #welcome-main .index strong {
+            font-size: clamp(1.85rem, 11vw, 3rem);
+        }
+
+        .welcome-autoplay {
+            width: 44px;
+            height: 44px;
+        }
     }
 }

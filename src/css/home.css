@@ -210,20 +210,22 @@
     @media (max-width: 760px) {
         .home.layout {
             height: auto;
-            min-height: max(88vh, calc(100dvh - 4.5rem));
+            min-height: max(88vh, calc(100dvh - 3rem));
             padding-block: clamp(1.25rem, 5vw, 2.25rem);
         }
 
         .home {
-            min-height: 92vh;
+            min-height: auto;
             padding-inline: 1rem;
         }
 
         .home .inner {
-            min-height: min(72vh, calc(100dvh - 9rem));
+            min-height: 0;
             justify-items: start;
-            align-content: center;
-            padding-bottom: clamp(4.5rem, 16vw, 6.5rem);
+            align-content: start;
+            gap: 0.65rem;
+            padding-block: clamp(1rem, 4vw, 2rem);
+            padding-bottom: clamp(5rem, 18vw, 7rem);
         }
 
         .home .badge,
@@ -236,7 +238,8 @@
             flex-wrap: wrap;
             justify-content: flex-start;
             row-gap: 0.2rem;
-            font-size: clamp(0.72rem, 3.2vw, 0.95rem);
+            margin-bottom: 0.5rem;
+            font-size: clamp(0.82rem, 3.5vw, 1rem);
         }
 
         .home .badge strong {
@@ -258,7 +261,7 @@
             position: static;
             rotate: none;
             translate: none;
-            margin-top: 0.65rem;
+            margin-top: 0.25rem;
         }
 
         .home .inner .signal.nick,
@@ -274,28 +277,29 @@
         }
 
         .home .signal.builder {
-            justify-self: end;
-            margin-top: 0.35rem;
+            justify-self: start;
+            margin-top: 0;
         }
 
         .home .value {
             max-width: none;
-            font-size: clamp(0.72rem, 3vw, 0.88rem);
+            font-size: clamp(0.78rem, 3.2vw, 0.92rem);
         }
 
         .home.layout > a {
             position: absolute;
             z-index: 2;
-            right: 1rem;
-            bottom: 1rem;
-            padding: 0.42rem 0.78rem;
+            right: max(1rem, env(safe-area-inset-right));
+            bottom: max(1rem, env(safe-area-inset-bottom));
+            min-height: 2.75rem;
+            padding: 0.55rem 0.9rem;
             border: 1px solid rgb(15 23 42 / 0.12);
             border-radius: 999px;
             background: rgb(255 255 255 / 0.78);
             box-shadow: 0 8px 20px rgb(79 70 229 / 0.1);
             color: var(--color-ink);
             font-family: var(--font-rail-body);
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             font-weight: 800;
             letter-spacing: 0.08em;
             text-decoration: none;
