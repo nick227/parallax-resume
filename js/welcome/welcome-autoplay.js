@@ -89,6 +89,13 @@ export function setupWelcomeAutoplay({ root, menuItems, onSelect }) {
         button.setAttribute('aria-label', 'Pause autoplay');
         button.setAttribute('aria-pressed', 'true');
         syncNextIndex();
+
+        const hasActive = items.some((item) => item.classList.contains('active'));
+        if (!hasActive) {
+            onSelect(items[0]);
+            nextIndex = items.length > 1 ? 1 : 0;
+        }
+
         cycleStart = performance.now();
         frameId = requestAnimationFrame(tick);
     };
@@ -161,13 +168,18 @@ export function setupWelcomeAutoplay({ root, menuItems, onSelect }) {
 
     const observer = new IntersectionObserver((entries) => {
         const [entry] = entries;
-        if (entry?.isIntersecting && entry.intersectionRatio > 0.5) {
+        if (entry?.isIntersecting) {
             mount();
             return;
         }
 
         unmount();
-    }, { threshold: [0, 0.5, 0.51, 1] });
+    }, { threshold: 0 });
 
     observer.observe(root);
+
+    const { top, bottom } = root.getBoundingClientRect();
+    if (top < window.innerHeight && bottom > 0) {
+        mount();
+    }
 }
