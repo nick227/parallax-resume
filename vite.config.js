@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
-import tailwindcss from '@tailwindcss/vite';
 
 /** GitHub project Pages base, e.g. /portfolio-nick-clean/ */
 function pagesBase() {
@@ -14,24 +13,8 @@ function pagesBase() {
     return './';
 }
 
-/** Strip static assets Vite already provides via the module graph (avoids double CSS). */
-function stripStaticDuplicates() {
-    const linkRe = /\s*<link[^>]+href=["'](?:\.\/)?css\/tailwind\.css["'][^>]*>\s*/gi;
-    return {
-        name: 'strip-static-duplicates',
-        apply: 'build',
-        transformIndexHtml: {
-            order: 'pre',
-            handler(html) {
-                return html.replace(linkRe, '\n');
-            },
-        },
-    };
-}
-
 export default defineConfig(({ command }) => ({
     base: command === 'serve' ? './' : pagesBase(),
-    plugins: [tailwindcss(), stripStaticDuplicates()],
     server: {
         port: 5173,
         strictPort: true,

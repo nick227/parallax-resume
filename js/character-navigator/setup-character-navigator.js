@@ -9,18 +9,21 @@ import {
     setCharacterSpriteSpeed,
     setCharacterState
 } from './character-render.js';
+import { resolvePublicAssetUrl } from '../utils/asset-url.js';
 
 const wait = (ms) => new Promise((resolve) => {
     window.setTimeout(resolve, ms);
 });
 
 function getSpriteSrc(sprite) {
+    const src = resolvePublicAssetUrl(sprite.src);
+
     if (!sprite.version) {
-        return sprite.src;
+        return src;
     }
 
-    const separator = sprite.src.includes('?') ? '&' : '?';
-    return `${sprite.src}${separator}v=${encodeURIComponent(sprite.version)}`;
+    const separator = src.includes('?') ? '&' : '?';
+    return `${src}${separator}v=${encodeURIComponent(sprite.version)}`;
 }
 
 function getMessageHoldMs(message) {

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadGltfCached } from './parallax-gltf-cache.js';
+import { resolvePublicAssetUrl } from '../utils/asset-url.js';
 
 const CAMERA_FOV = 35;
 const CAMERA_FIT_PADDING = 2.05;
@@ -310,15 +311,5 @@ function readPositiveNumber(value, fallback) {
 }
 
 function resolveModelUrl(raw) {
-    if (!raw) return '';
-
-    const assetPath = raw.startsWith('./') ? raw.slice(2) : raw.replace(/^\//, '');
-    const siteBase = import.meta.env.BASE_URL ?? '/';
-
-    try {
-        const siteRoot = new URL(siteBase, window.location.origin).href;
-        return new URL(assetPath, siteRoot).href;
-    } catch {
-        return raw;
-    }
+    return resolvePublicAssetUrl(raw);
 }

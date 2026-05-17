@@ -10,7 +10,7 @@
     "lint:html": "html-validate index.html",
     "health": "fallow health",
     "sync:3d": "node scripts/sync-3d.js",
-    "build": "npm run lint && npm run lint:html && npm run sync:3d && vite build",
+    "build": "npm run lint && npm run lint:html && npm run sync:3d && npm run build:css && vite build",
     "preview": "vite preview",
     "build:css": "node scripts/copy-fonts.js && tailwindcss -i ./src/input.css -o ./css/tailwind.css --minify",
     "watch:css": "tailwindcss -i ./src/input.css -o ./css/tailwind.css --watch=always"

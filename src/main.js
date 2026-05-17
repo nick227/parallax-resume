@@ -1,4 +1,3 @@
-import './input.css';
 import { setupLayoutHome } from '../js/home/setup-layout-home.js';
 import { setupShrinkingHeader } from '../js/header/setup-shrinking-header.js';
 import { setupWelcomePage } from '../js/welcome/setup-welcome-page.js';
