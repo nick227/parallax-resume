@@ -197,27 +197,33 @@
 
     .layout-character,
     .layout-character.layout {
-        height: 300vh;
-        min-height: 300vh;
+        height: 140vh;
         position: relative;
         isolation: isolate;
         background:
-            radial-gradient(circle at 18% 20%, rgb(52 211 153 / 0.18), transparent 29%),
-            radial-gradient(circle at 82% 76%, rgb(250 204 21 / 0.16), transparent 30%),
+            radial-gradient(circle at 18% 20%, rgba(7, 66, 142, 0.18), transparent 29%),
+            radial-gradient(circle at 82% 76%, rgba(90, 2, 49, 0.16), transparent 30%),
             linear-gradient(145deg, #050505 0%, #101318 54%, #17120a 100%);
         color: #f8fafc;
     }
 
     @media (max-width: 760px) {
+        .home.layout {
+            height: auto;
+            min-height: max(88vh, calc(100dvh - 4.5rem));
+            padding-block: clamp(1.25rem, 5vw, 2.25rem);
+        }
+
         .home {
             min-height: 92vh;
             padding-inline: 1rem;
         }
 
         .home .inner {
-            min-height: 72vh;
+            min-height: min(72vh, calc(100dvh - 9rem));
             justify-items: start;
             align-content: center;
+            padding-bottom: clamp(4.5rem, 16vw, 6.5rem);
         }
 
         .home .badge,
@@ -226,19 +232,79 @@
             text-align: left;
         }
 
+        .home .badge {
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            row-gap: 0.2rem;
+            font-size: clamp(0.72rem, 3.2vw, 0.95rem);
+        }
+
+        .home .badge strong {
+            margin-left: 0;
+        }
+
         .home h1.display {
-            font-size: clamp(3.2rem, 17vw, 5.8rem);
+            max-width: 100%;
+            font-size: clamp(2.35rem, 11.5vw, 4.25rem);
+            line-height: 1.02;
+        }
+
+        .home .subhead {
+            font-size: clamp(1rem, 4.1vw, 1.25rem);
+            line-height: 1.35;
+        }
+
+        .home .signal {
+            position: static;
+            rotate: none;
+            translate: none;
+            margin-top: 0.65rem;
+        }
+
+        .home .inner .signal.nick,
+        .home .inner .signal.builder {
+            left: auto;
+            right: auto;
+            top: auto;
+            bottom: auto;
         }
 
         .home .signal.nick {
-            left: 1rem;
-            top: auto;
-            bottom: clamp(0.75rem, 5vw, 2rem);
+            justify-self: start;
         }
 
         .home .signal.builder {
+            justify-self: end;
+            margin-top: 0.35rem;
+        }
+
+        .home .value {
+            max-width: none;
+            font-size: clamp(0.72rem, 3vw, 0.88rem);
+        }
+
+        .home.layout > a {
+            position: absolute;
+            z-index: 2;
             right: 1rem;
-            bottom: clamp(4.2rem, 18vw, 6rem);
+            bottom: 1rem;
+            padding: 0.42rem 0.78rem;
+            border: 1px solid rgb(15 23 42 / 0.12);
+            border-radius: 999px;
+            background: rgb(255 255 255 / 0.78);
+            box-shadow: 0 8px 20px rgb(79 70 229 / 0.1);
+            color: var(--color-ink);
+            font-family: var(--font-rail-body);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-decoration: none;
+            text-transform: uppercase;
+        }
+
+        .home.layout > a:focus-visible {
+            outline: 2px solid var(--color-accent);
+            outline-offset: 3px;
         }
     }
 
