@@ -1,4 +1,10 @@
 @layer components {
+    .masthead {
+        display: flex;
+        align-items: center;
+        font-size: clamp(2.1rem, 3.2vw, 2.45rem);
+        margin-bottom: 0.5rem;
+    }
     .panel {
         box-sizing: border-box;
         width: 100%;

@@ -14,42 +14,15 @@ export default `
     <h2 class="display">System design</h2>
     <p class="lead mb-4">Protect the environment. Keep it maintainable. Make it fast.</p>
   </header>
-  <ul class="blocks grid grid-cols-3 gap-4">
-    <li class="surface">
-      <h3>OpenAPI specification</h3>
-      <p>Single spec generates routes, clients, docs, tests</p>
-    </li>
-    <li class="surface">
-      <h3>Data fetching</h3>
-      <p>Shape queries to screen needs, cache intelligently</p>
-    </li>
-    <li class="surface">
-      <h3>Front-end performance</h3>
-      <p>Lazy routes, code splitting, minimal prefetching</p>
-    </li>
-    <li class="surface">
-      <h3>Deployment safety</h3>
-      <p>Clear rollback plans, load test failure modes</p>
-    </li>
-    <li class="surface">
-      <h3>Code maintainability</h3>
-      <p>Consistent naming, simple flows, minimal abstraction</p>
-    </li>
-    <li class="surface">
-      <h3>Testing strategy</h3>
-      <p>Unit, integration, and E2E tests at critical paths</p>
-    </li>
-    <li class="surface">
-      <h3>Monitoring and observability</h3>
-      <p>Logs, metrics, and tracing for production visibility</p>
-    </li>
-    <li class="surface">
-      <h3>Security practices</h3>
-      <p>Auth, input validation, and dependency management</p>
-    </li>
-    <li class="surface">
-      <h3>Error handling</h3>
-      <p>Graceful degradation, retries, and circuit breakers</p>
-    </li>
+  <ul class="blocks">
+    <li class="surface">OpenAPI specification generates routes, clients, docs, and tests from a single source</li>
+    <li class="surface">Shape data queries to screen needs with intelligent caching</li>
+    <li class="surface">Front-end performance through lazy routes, code splitting, and minimal prefetching</li>
+    <li class="surface">Deployment safety with clear rollback plans and load-tested failure modes</li>
+    <li class="surface">Code maintainability via consistent naming, simple flows, and minimal abstraction</li>
+    <li class="surface">Unit, integration, and E2E tests at critical paths</li>
+    <li class="surface">Logs, metrics, and tracing for production visibility</li>
+    <li class="surface">Security through auth, input validation, and dependency management</li>
+    <li class="surface">Error handling with graceful degradation, retries, and circuit breakers</li>
   </ul>
 </section>`;
